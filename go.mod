@@ -3,9 +3,9 @@ module github.com/iimeta/fastapi-sdk/v2
 go 1.27
 
 require (
-	github.com/gogf/gf/v2 v2.10.6
+	github.com/gogf/gf/v2 v2.10.7
 	github.com/golang-jwt/jwt/v5 v5.4.0
-	github.com/gorilla/websocket v1.5.3
+	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4
 	github.com/iimeta/tiktoken-go v0.0.0-20240913023457-97a6b8dfb0c7
 )
 
