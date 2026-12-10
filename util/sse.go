@@ -98,7 +98,7 @@ func SSEClient(ctx context.Context, rawURL string, header map[string]string, dat
 
 	response, err := client.Do(request)
 
-	decompressResponse(response)
+	decompressResponse(ctx, response)
 	noteUpstreamRequestId(ctx, response)
 
 	if err != nil {

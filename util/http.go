@@ -68,7 +68,7 @@ func HttpDo(ctx context.Context, method, rawURL string, header map[string]string
 
 	response, err := client.Do(request)
 
-	decompressResponse(response)
+	decompressResponse(ctx, response)
 	noteUpstreamRequestId(ctx, response)
 
 	if err != nil {
@@ -150,13 +150,21 @@ func HttpDelete(ctx context.Context, rawURL string, header map[string]string, da
 
 // 当调用方自带 Accept-Encoding: gzip 时, Go 的 Transport 不会自动解压,
 // 此时 response.Body 是 gzip 原始字节, 日志会乱码且 json 解析失败, 故在此手动解压.
-func decompressResponse(response *http.Response) {
+func decompressResponse(ctx context.Context, response *http.Response) {
 
 	if response == nil || response.Body == nil {
 		return
 	}
 
-	if !strings.EqualFold(strings.TrimSpace(response.Header.Get("Content-Encoding")), "gzip") {
+	encoding := strings.TrimSpace(response.Header.Get("Content-Encoding"))
+
+	if encoding == "" {
+		return
+	}
+
+	if !strings.EqualFold(encoding, "gzip") {
+		// zstd/br 等未支持的压缩算法: Body 为原始压缩字节, 直接把乱码丢给上层会导致 json 解析失败且难以定位
+		logger.Errorf(ctx, "unsupported Content-Encoding: %s, response body can not be decompressed", encoding)
 		return
 	}
 
