@@ -9,6 +9,7 @@ import (
 	"github.com/gogf/gf/v2/encoding/gjson"
 	"github.com/gogf/gf/v2/os/grpool"
 	"github.com/gogf/gf/v2/os/gtime"
+	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
 	"github.com/iimeta/fastapi-sdk/v2/model"
@@ -34,6 +35,8 @@ func (g *Google) ChatCompletionsOfficial(ctx context.Context, data []byte) (resp
 	}
 
 	var responseHeader map[string][]string
+	data = g.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_GENERATE_CONTENT, data).([]byte)
+
 	if res.ResponseBytes, responseHeader, err = util.HttpPost(ctx, fmt.Sprintf("%s:generateContent?key=%s", g.BaseUrl+g.Path, g.Key), g.header, data, &res, g.Timeout, g.ProxyUrl, g.requestErrorHandler); err != nil {
 		logger.Errorf(ctx, "ChatCompletionsOfficial Google model: %s, error: %v", g.Model, err)
 		return res, err
@@ -67,6 +70,8 @@ func (g *Google) ChatCompletionsStreamOfficial(ctx context.Context, data []byte)
 	if g.Path == "" {
 		g.Path = "/models/" + g.Model
 	}
+
+	data = g.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_GENERATE_CONTENT, data).([]byte)
 
 	stream, err := util.SSEClient(ctx, fmt.Sprintf("%s:streamGenerateContent?alt=sse&key=%s", g.BaseUrl+g.Path, g.Key), nil, data, g.Timeout, g.ProxyUrl, g.requestErrorHandler)
 	if err != nil {

@@ -10,6 +10,7 @@ import (
 	"github.com/gogf/gf/v2/os/grpool"
 	"github.com/gogf/gf/v2/os/gtime"
 	"github.com/gogf/gf/v2/util/gconv"
+	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
 	"github.com/iimeta/fastapi-sdk/v2/model"
@@ -29,6 +30,8 @@ func (x *XAI) Responses(ctx context.Context, data []byte) (res model.OpenAIRespo
 	if x.Path == "" {
 		x.Path = "/responses"
 	}
+
+	data = x.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_RESPONSES, data).([]byte)
 
 	responseBytes, responseHeader, err := util.HttpPost(ctx, x.BaseUrl+x.Path, x.header, data, nil, x.Timeout, x.ProxyUrl, x.requestErrorHandler)
 	if err != nil {
@@ -74,6 +77,8 @@ func (x *XAI) ResponsesStream(ctx context.Context, data []byte) (responseChan ch
 	if x.Path == "" {
 		x.Path = "/responses"
 	}
+
+	data = x.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_RESPONSES, data).([]byte)
 
 	stream, err := util.SSEClient(ctx, x.BaseUrl+x.Path, x.header, data, x.Timeout, x.ProxyUrl, x.requestErrorHandler)
 	if err != nil {

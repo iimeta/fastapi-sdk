@@ -9,6 +9,7 @@ import (
 	"github.com/gogf/gf/v2/os/grpool"
 	"github.com/gogf/gf/v2/os/gtime"
 	"github.com/gogf/gf/v2/text/gstr"
+	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
 	"github.com/iimeta/fastapi-sdk/v2/model"
@@ -39,6 +40,8 @@ func (o *OpenAI) ChatCompletions(ctx context.Context, data any) (response model.
 			o.Path = "/chat/completions"
 		}
 	}
+
+	data = o.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_CHAT, data)
 
 	bytes, responseHeader, err := util.HttpPost(ctx, o.BaseUrl+o.Path, o.header, data, nil, o.Timeout, o.ProxyUrl, o.requestErrorHandler)
 	if err != nil {
@@ -87,6 +90,8 @@ func (o *OpenAI) ChatCompletionsStream(ctx context.Context, data any) (responseC
 			o.Path = "/chat/completions"
 		}
 	}
+
+	data = o.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_CHAT, data)
 
 	stream, err := util.SSEClient(ctx, o.BaseUrl+o.Path, o.header, data, o.Timeout, o.ProxyUrl, o.requestErrorHandler)
 	if err != nil {

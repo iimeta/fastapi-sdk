@@ -13,6 +13,7 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 	"github.com/gogf/gf/v2/util/gconv"
 	"github.com/iimeta/fastapi-sdk/v2/anthropic/aws"
+	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
 	"github.com/iimeta/fastapi-sdk/v2/model"
@@ -56,12 +57,18 @@ func (a *Anthropic) ChatCompletionsOfficial(ctx context.Context, data []byte) (r
 
 			data = gjson.MustEncode(request)
 
+			data = a.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_MESSAGES, data).([]byte)
+
 			a.header = aws.SignHeader(a.Path, a.region, a.accessKey, a.secretKey, data)
 		}
 	}
 
 	if a.Path == "" {
 		a.Path = "/messages"
+	}
+
+	if !a.isAws {
+		data = a.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_MESSAGES, data).([]byte)
 	}
 
 	if res.ResponseBytes, responseHeader, err = util.HttpPost(ctx, a.BaseUrl+a.Path, a.header, data, &res, a.Timeout, a.ProxyUrl, a.requestErrorHandler); err != nil {
@@ -113,6 +120,8 @@ func (a *Anthropic) ChatCompletionsStreamOfficial(ctx context.Context, data []by
 			delete(request, "model")
 
 			data = gjson.MustEncode(request)
+
+			data = a.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_MESSAGES, data).([]byte)
 
 			a.header = aws.SignHeader(a.Path, a.region, a.accessKey, a.secretKey, data)
 
@@ -259,6 +268,7 @@ func (a *Anthropic) ChatCompletionsStreamOfficial(ctx context.Context, data []by
 			a.Path = "/messages"
 		}
 
+		data = a.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_MESSAGES, data).([]byte)
 		stream, err := util.SSEClient(ctx, a.BaseUrl+a.Path, a.header, data, a.Timeout, a.ProxyUrl, a.requestErrorHandler)
 		if err != nil {
 			logger.Errorf(ctx, "ChatCompletionsStreamOfficial Anthropic model: %s, error: %v", a.Model, err)

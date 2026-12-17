@@ -59,11 +59,17 @@ func (a *Anthropic) ChatCompletions(ctx context.Context, data any) (response mod
 
 		data = gjson.MustEncode(chatCompletionReq)
 
+		data = a.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_MESSAGES, data)
+
 		a.header = aws.SignHeader(a.Path, a.region, a.accessKey, a.secretKey, data.([]byte))
 	}
 
 	if a.Path == "" {
 		a.Path = "/messages"
+	}
+
+	if !a.isAws {
+		data = a.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_MESSAGES, data)
 	}
 
 	responseBytes, responseHeader, err := util.HttpPost(ctx, a.BaseUrl+a.Path, a.header, data, nil, a.Timeout, a.ProxyUrl, a.requestErrorHandler)
@@ -123,6 +129,8 @@ func (a *Anthropic) ChatCompletionsStream(ctx context.Context, data any) (respon
 		chatCompletionReq.Model = ""
 
 		data = gjson.MustEncode(chatCompletionReq)
+
+		data = a.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_MESSAGES, data)
 
 		a.header = aws.SignHeader(a.Path, a.region, a.accessKey, a.secretKey, data.([]byte))
 
@@ -260,6 +268,7 @@ func (a *Anthropic) ChatCompletionsStream(ctx context.Context, data any) (respon
 			a.Path = "/messages"
 		}
 
+		data = a.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_MESSAGES, data)
 		stream, err := util.SSEClient(ctx, a.BaseUrl+a.Path, a.header, data, a.Timeout, a.ProxyUrl, a.requestErrorHandler)
 		if err != nil {
 			logger.Errorf(ctx, "ChatCompletionsStream Anthropic model: %s, error: %v", a.Model, err)

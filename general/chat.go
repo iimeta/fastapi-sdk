@@ -6,6 +6,7 @@ import (
 
 	"github.com/gogf/gf/v2/os/grpool"
 	"github.com/gogf/gf/v2/os/gtime"
+	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
 	"github.com/iimeta/fastapi-sdk/v2/model"
@@ -21,6 +22,8 @@ func (g *General) ChatCompletions(ctx context.Context, data any) (response model
 		response.TotalTime = gtime.TimestampMilli() - now
 		logger.Infof(ctx, "ChatCompletions General model: %s totalTime: %d ms", g.Model, response.TotalTime)
 	}()
+
+	data = g.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_AUTO, data)
 
 	bytes, responseHeader, err := util.HttpPost(ctx, g.BaseUrl+g.Path, g.header, data, nil, g.Timeout, g.ProxyUrl, g.requestErrorHandler)
 	if err != nil {
@@ -50,6 +53,8 @@ func (g *General) ChatCompletionsStream(ctx context.Context, data any) (response
 			logger.Infof(ctx, "ChatCompletionsStream General model: %s totalTime: %d ms", g.Model, gtime.TimestampMilli()-now)
 		}
 	}()
+
+	data = g.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_AUTO, data)
 
 	stream, err := util.SSEClient(ctx, g.BaseUrl+g.Path, g.header, data, g.Timeout, g.ProxyUrl, g.requestErrorHandler)
 	if err != nil {

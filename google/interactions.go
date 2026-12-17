@@ -9,6 +9,7 @@ import (
 	"github.com/gogf/gf/v2/encoding/gjson"
 	"github.com/gogf/gf/v2/os/grpool"
 	"github.com/gogf/gf/v2/os/gtime"
+	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
 	"github.com/iimeta/fastapi-sdk/v2/model"
@@ -26,6 +27,8 @@ func (g *Google) Interactions(ctx context.Context, data []byte) (res model.Googl
 	}()
 
 	var responseHeader map[string][]string
+	data = g.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_INTERACTIONS, data).([]byte)
+
 	if res.ResponseBytes, responseHeader, err = util.HttpPost(ctx, g.interactionsURL("", false), g.header, data, &res, g.Timeout, g.ProxyUrl, g.requestErrorHandler); err != nil {
 		logger.Errorf(ctx, "Interactions Google model: %s, error: %v", g.Model, err)
 		return res, err
@@ -55,6 +58,8 @@ func (g *Google) InteractionsStream(ctx context.Context, data []byte) (responseC
 			logger.Infof(ctx, "InteractionsStream Google model: %s totalTime: %d ms", g.Model, gtime.TimestampMilli()-now)
 		}
 	}()
+
+	data = g.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_INTERACTIONS, data).([]byte)
 
 	stream, err := util.SSEClient(ctx, g.interactionsURL("", true), g.header, data, g.Timeout, g.ProxyUrl, g.requestErrorHandler)
 	if err != nil {

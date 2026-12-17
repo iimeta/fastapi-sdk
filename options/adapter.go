@@ -19,4 +19,5 @@ type AdapterOptions struct {
 	ResPassthroughParams []string          // 响应透传参数
 	PassthroughHeader    map[string]string // 透传请求头
 	Async                bool              // 异步
+	DisableReasoning     bool              // 关闭推理
 }

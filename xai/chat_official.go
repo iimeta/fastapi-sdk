@@ -7,6 +7,7 @@ import (
 
 	"github.com/gogf/gf/v2/os/grpool"
 	"github.com/gogf/gf/v2/os/gtime"
+	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
 	"github.com/iimeta/fastapi-sdk/v2/model"
@@ -30,6 +31,8 @@ func (x *XAI) ChatCompletionsOfficial(ctx context.Context, data []byte) (respons
 	if x.Path == "" {
 		x.Path = "/chat/completions"
 	}
+
+	data = x.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_OFFICIAL, data).([]byte)
 
 	responseBytes, responseHeader, postErr := util.HttpPost(ctx, x.BaseUrl+x.Path, x.header, data, nil, x.Timeout, x.ProxyUrl, x.requestErrorHandler)
 	if postErr != nil {
@@ -66,6 +69,8 @@ func (x *XAI) ChatCompletionsStreamOfficial(ctx context.Context, data []byte) (r
 	if x.Path == "" {
 		x.Path = "/chat/completions"
 	}
+
+	data = x.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_OFFICIAL, data).([]byte)
 
 	stream, err := util.SSEClient(ctx, x.BaseUrl+x.Path, x.header, data, x.Timeout, x.ProxyUrl, x.requestErrorHandler)
 	if err != nil {

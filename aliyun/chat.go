@@ -7,6 +7,7 @@ import (
 
 	"github.com/gogf/gf/v2/os/grpool"
 	"github.com/gogf/gf/v2/os/gtime"
+	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
 	"github.com/iimeta/fastapi-sdk/v2/model"
@@ -41,6 +42,7 @@ func (a *Aliyun) ChatCompletions(ctx context.Context, data any) (response model.
 		a.Path = "/services/aigc/text-generation/generation"
 	}
 
+	data = a.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_CHAT, data)
 	bytes, responseHeader, err := util.HttpPost(ctx, a.BaseUrl+a.Path, a.header, data, nil, a.Timeout, a.ProxyUrl, a.requestErrorHandler)
 	if err != nil {
 		logger.Errorf(ctx, "ChatCompletions Aliyun model: %s, error: %v", a.Model, err)
@@ -86,6 +88,7 @@ func (a *Aliyun) ChatCompletionsStream(ctx context.Context, data any) (responseC
 		a.Path = "/services/aigc/text-generation/generation"
 	}
 
+	data = a.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_CHAT, data)
 	stream, err := util.SSEClient(ctx, a.BaseUrl+a.Path, a.header, data, a.Timeout, a.ProxyUrl, a.requestErrorHandler)
 	if err != nil {
 		logger.Errorf(ctx, "ChatCompletionsStream Aliyun model: %s, error: %v", a.Model, err)

@@ -11,6 +11,7 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
+	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
 	"github.com/iimeta/fastapi-sdk/v2/model"
@@ -36,6 +37,8 @@ func (o *OpenAI) Responses(ctx context.Context, data []byte) (res model.OpenAIRe
 	}
 
 	var responseHeader map[string][]string
+	data = o.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_RESPONSES, data).([]byte)
+
 	if res.ResponseBytes, responseHeader, err = util.HttpPost(ctx, o.BaseUrl+o.Path, o.header, data, &res, o.Timeout, o.ProxyUrl, o.requestErrorHandler); err != nil {
 		logger.Errorf(ctx, "Responses OpenAI model: %s, error: %v", o.Model, err)
 		return res, err
@@ -77,6 +80,8 @@ func (o *OpenAI) ResponsesStream(ctx context.Context, data []byte) (responseChan
 			o.Path = "/responses"
 		}
 	}
+
+	data = o.DisableReasoningData(ctx, consts.REASONING_PROTOCOL_RESPONSES, data).([]byte)
 
 	stream, err := util.SSEClient(ctx, o.BaseUrl+o.Path, o.header, data, o.Timeout, o.ProxyUrl, o.requestErrorHandler)
 	if err != nil {

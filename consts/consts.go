@@ -74,3 +74,14 @@ const (
 )
 
 const UPSTREAM_REQUEST_IDS_KEY = "upstream_request_ids"
+
+// 关闭推理时请求体所属的协议, 决定改写哪些字段
+const (
+	REASONING_PROTOCOL_CHAT             = "chat"             // OpenAI Chat Completions 及各家兼容格式, 字段按提供商区分
+	REASONING_PROTOCOL_RESPONSES        = "responses"        // OpenAI Responses
+	REASONING_PROTOCOL_MESSAGES         = "messages"         // Anthropic Messages
+	REASONING_PROTOCOL_GENERATE_CONTENT = "generate_content" // Google generateContent
+	REASONING_PROTOCOL_INTERACTIONS     = "interactions"     // Google Interactions
+	REASONING_PROTOCOL_AUTO             = "auto"             // 未知, 按请求体识别 GenerateContent / Responses / Chat
+	REASONING_PROTOCOL_OFFICIAL         = "official"         // 入口原始请求体(Messages 或 GenerateContent 入口), 按请求体识别
+)
