@@ -30,7 +30,7 @@ func (o *OpenAI) FileUpload(ctx context.Context, request model.FileUploadRequest
 		o.Path = "/files"
 	}
 
-	responseBytes, responseHeader, err := util.HttpPost(ctx, o.BaseUrl+o.Path, o.header, data, nil, o.Timeout, o.ProxyUrl, o.requestErrorHandler)
+	responseBytes, responseHeader, err := util.HttpPost(ctx, fmt.Sprintf("%s%s?model=%s", o.BaseUrl, o.Path, o.Model), o.header, data, nil, o.Timeout, o.ProxyUrl, o.requestErrorHandler)
 	if err != nil {
 		logger.Errorf(ctx, "FileUpload OpenAI model: %s, error: %v", o.Model, err)
 		return response, err
