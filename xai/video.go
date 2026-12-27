@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"slices"
 	"strings"
 
@@ -256,6 +257,11 @@ func (e *xaiVideoJobError) Error() string {
 	return fmt.Sprintf("error, status code: %d", e.HttpStatusCode)
 }
 
+// VideoJob 供 sdk.VideoJobFromError 取出任务结果
+func (e *xaiVideoJobError) VideoJob() model.VideoJobResponse {
+	return e.Job
+}
+
 func isXAIVideoJobError(job model.VideoJobResponse) bool {
 
 	if job.Error != nil && (job.Error.Code != "" || job.Error.Message != "") {
@@ -270,7 +276,7 @@ func isXAIVideoJobError(job model.VideoJobResponse) bool {
 	}
 }
 
-func isXAIVideoHTTPError(raw []byte, job model.VideoJobResponse) bool {
+func isXAIVideoHTTPError(statusCode int, raw []byte, job model.VideoJobResponse) bool {
 
 	if !isXAIVideoJobError(job) {
 		return false
@@ -293,12 +299,13 @@ func isXAIVideoHTTPError(raw []byte, job model.VideoJobResponse) bool {
 		return true
 	}
 
-	if _, ok := body["error"].(string); ok {
+	if code, _ := body["code"].(string); strings.Contains(code, "imagine:") {
 		return true
 	}
 
-	if code, _ := body["code"].(string); strings.Contains(code, "imagine:") {
-		return true
+	// 普通错误与任务失败的结构相同, 鉴权、限流、服务端错误等只是本次请求失败, 任务可能仍在正常生成
+	if message, ok := body["error"].(string); ok {
+		return (statusCode == http.StatusBadRequest || statusCode == http.StatusUnprocessableEntity) && !strings.Contains(strings.ToLower(message), "api key")
 	}
 
 	return false

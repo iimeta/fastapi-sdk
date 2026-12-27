@@ -20,12 +20,6 @@ func (x *XAI) VideoCreateOfficial(ctx context.Context, data []byte) (responseByt
 	}()
 
 	if responseBytes, responseHeader, err = util.HttpPost(ctx, x.BaseUrl+x.videoCreatePath(), x.header, data, nil, x.Timeout, x.ProxyUrl, util.KeepUpstreamError(x.requestErrorHandler)); err != nil {
-
-		// 审核失败等以错误状态码返回的任务结果, 按任务失败处理, 其中可能带有需要计费的用量
-		if job, ok := xaiVideoJobFromError(err); ok {
-			return job.ResponseBytes, nil, nil
-		}
-
 		logger.Errorf(ctx, "VideoCreateOfficial xAI model: %s, error: %v", x.Model, err)
 		return nil, nil, err
 	}
