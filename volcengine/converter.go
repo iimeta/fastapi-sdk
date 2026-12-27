@@ -277,7 +277,10 @@ func (v *VolcEngine) ConvVideoJobResponse(ctx context.Context, data []byte) (res
 
 	if raw.Content != nil {
 		response.VideoUrl = raw.Content.VideoUrl
+		response.LastFrameUrl = raw.Content.LastFrameUrl
 	}
+
+	response.OutputFormat = raw.OutputFormat
 
 	if raw.Usage != nil {
 		response.Usage = &model.Usage{
