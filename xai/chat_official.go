@@ -123,6 +123,12 @@ func (x *XAI) ChatCompletionsStreamOfficial(ctx context.Context, data []byte) (r
 			if convErr != nil {
 				logger.Errorf(ctx, "ChatCompletionsStreamOfficial xAI model: %s, response: %s, error: %v", x.Model, responseBytes, convErr)
 
+				// 流中携带的错误保留原类型
+				streamErr := &errors.StreamError{}
+				if !errors.As(convErr, &streamErr) {
+					convErr = errors.New(fmt.Sprintf("response: %s, error: %v", responseBytes, convErr))
+				}
+
 				end := gtime.TimestampMilli()
 				responseChan <- &model.ChatCompletionResponse{
 					ResponseBytes:   responseBytes,
@@ -130,7 +136,7 @@ func (x *XAI) ChatCompletionsStreamOfficial(ctx context.Context, data []byte) (r
 					ConnTime:        duration - now,
 					Duration:        end - duration,
 					TotalTime:       end - now,
-					Error:           errors.New(fmt.Sprintf("response: %s, error: %v", responseBytes, convErr)),
+					Error:           convErr,
 				}
 
 				return

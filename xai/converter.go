@@ -16,6 +16,7 @@ import (
 	"github.com/gogf/gf/v2/encoding/gjson"
 	"github.com/gogf/gf/v2/os/gtime"
 	"github.com/iimeta/fastapi-sdk/v2/common"
+	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
 	"github.com/iimeta/fastapi-sdk/v2/model"
 	"github.com/iimeta/fastapi-sdk/v2/util"
@@ -83,6 +84,12 @@ func (x *XAI) ConvChatCompletionsStreamResponse(ctx context.Context, data []byte
 		logger.Error(ctx, err)
 		return response, err
 	}
+
+	if err = errors.CheckChatStreamError(data); err != nil {
+		logger.Error(ctx, err)
+		return response, err
+	}
+
 	response = convXAIChatToUnified(official, data)
 
 	return response, nil

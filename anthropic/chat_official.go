@@ -159,6 +159,7 @@ func (a *Anthropic) ChatCompletionsStreamOfficial(ctx context.Context, data []by
 
 						if errors.Is(err, io.EOF) {
 							logger.Infof(ctx, "ChatCompletionsStreamOfficial Anthropic model: %s finished", a.Model)
+							err = errors.ErrStreamClosed
 						} else {
 							logger.Errorf(ctx, "ChatCompletionsStreamOfficial Anthropic model: %s, error: %v", a.Model, err)
 						}

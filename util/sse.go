@@ -158,6 +158,10 @@ func (stream *StreamReader) processLines() ([]byte, error) {
 
 		rawLine, readErr := stream.reader.ReadBytes('\n')
 		if readErr != nil {
+			// 正常关闭但没有收到 [DONE]
+			if readErr == io.EOF && !isDone(rawLine) {
+				readErr = errors.ErrStreamClosed
+			}
 			return rawLine, readErr
 		}
 
@@ -192,6 +196,11 @@ func (stream *StreamReader) processLines() ([]byte, error) {
 			return nil, ErrTooManyEmptyStreamMessages
 		}
 	}
+}
+
+func isDone(line []byte) bool {
+	line = bytes.TrimSpace(line)
+	return bytes.HasPrefix(line, headerDataNoSpace) && string(bytes.TrimSpace(line[len(headerDataNoSpace):])) == "[DONE]"
 }
 
 func (stream *StreamReader) Event() string {

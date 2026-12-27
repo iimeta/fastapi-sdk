@@ -12,6 +12,7 @@ import (
 	"github.com/gogf/gf/v2/util/gconv"
 	"github.com/iimeta/fastapi-sdk/v2/common"
 	"github.com/iimeta/fastapi-sdk/v2/consts"
+	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
 	"github.com/iimeta/fastapi-sdk/v2/model"
 )
@@ -72,6 +73,11 @@ func (v *VolcEngine) ConvChatCompletionsStreamResponse(ctx context.Context, data
 	response.ResponseBytes = data
 
 	if err = json.Unmarshal(data, &response); err != nil {
+		logger.Error(ctx, err)
+		return response, err
+	}
+
+	if err = errors.CheckChatStreamError(data); err != nil {
 		logger.Error(ctx, err)
 		return response, err
 	}
