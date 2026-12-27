@@ -87,7 +87,9 @@ type VideoJobResponse struct {
 	ResponseHeaders    http.Header `json:"-"`
 	TotalTime          int64       `json:"-"`
 
-	Metrics *VideoMetrics `json:"-"` // 计费用量, 由各厂商转换时填充
+	Metrics      *VideoMetrics `json:"-"` // 计费用量, 由各厂商转换时填充
+	LastFrameUrl string        `json:"-"` // 尾帧图地址
+	OutputFormat string        `json:"-"` // 视频文件格式, 如 mp4、mov
 }
 
 // VideoMetrics 任务完成后上游返回的实际用量, 用于选择价格档位和计算花费.

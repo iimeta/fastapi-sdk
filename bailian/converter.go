@@ -247,6 +247,16 @@ func (b *Bailian) ConvVideoJobResponse(ctx context.Context, data []byte) (respon
 	response.Status = convBailianStatus(raw.Output.TaskStatus)
 	response.Prompt = raw.Output.OrigPrompt
 	response.VideoUrl = raw.Output.VideoUrl
+	response.LastFrameUrl = raw.Output.LastFrameUrl
+	response.OutputFormat = raw.Output.OutputFormat
+
+	if response.VideoUrl == "" && raw.Output.Results != nil {
+		response.VideoUrl = raw.Output.Results.VideoUrl
+	}
+
+	if response.VideoUrl == "" {
+		response.VideoUrl = raw.Output.OutputVideoUrl
+	}
 
 	if submitTime := parseBailianTime(raw.Output.SubmitTime); submitTime > 0 {
 		response.CreatedAt = submitTime
@@ -269,16 +279,19 @@ func (b *Bailian) ConvVideoJobResponse(ctx context.Context, data []byte) (respon
 		if seconds == 0 {
 			seconds = raw.Usage.Duration
 		}
+		if seconds == 0 {
+			seconds = raw.Usage.VideoDuration
+		}
 		if seconds > 0 {
 			response.Seconds = gconv.String(int(math.Ceil(seconds)))
 		}
 
-		if raw.Usage.SR > 0 {
+		if sr := gconv.Int(raw.Usage.SR.String()); sr > 0 {
 			ratio := raw.Usage.Ratio
 			if ratio == "" {
 				ratio = "16:9"
 			}
-			response.Size = fmt.Sprintf("%dP%s", raw.Usage.SR, ratio)
+			response.Size = fmt.Sprintf("%dP%s", sr, ratio)
 		}
 
 		response.Metrics = convBailianMetrics(raw.Usage)
@@ -592,6 +605,8 @@ func convBailianMetrics(usage *model.BailianVideoUsage) *model.VideoMetrics {
 	metrics := &model.VideoMetrics{
 		InputSeconds:  usage.InputVideoDuration,
 		OutputSeconds: usage.OutputVideoDuration,
+		DynamicRange:  usage.DynamicRange,
+		ServedModel:   usage.ServedModel,
 	}
 
 	// 部分型号只返回总时长
@@ -599,11 +614,20 @@ func convBailianMetrics(usage *model.BailianVideoUsage) *model.VideoMetrics {
 		metrics.OutputSeconds = usage.Duration - metrics.InputSeconds
 	}
 
-	switch {
-	case usage.SR >= 2160:
+	if metrics.OutputSeconds == 0 {
+		metrics.OutputSeconds = usage.VideoDuration
+	}
+
+	switch sr := gconv.Int(usage.SR.String()); {
+	case sr >= 2160:
 		metrics.Resolution = "4k"
-	case usage.SR > 0:
-		metrics.Resolution = fmt.Sprintf("%dp", usage.SR)
+	case sr > 0:
+		metrics.Resolution = fmt.Sprintf("%dp", sr)
+	}
+
+	if usage.Audio != nil {
+		audio := gconv.Bool(usage.Audio)
+		metrics.Audio = &audio
 	}
 
 	metrics.Size = consts.VideoPricingSize(metrics.Resolution, usage.Ratio)

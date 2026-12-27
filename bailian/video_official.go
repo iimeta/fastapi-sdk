@@ -59,6 +59,22 @@ func (b *Bailian) VideoRetrieveOfficial(ctx context.Context, taskId string) (res
 	return responseBytes, responseHeader, nil
 }
 
+// 百炼只支持取消排队中的任务, 没有删除接口
 func (b *Bailian) VideoDeleteOfficial(ctx context.Context, taskId string) (err error) {
-	return errors.New("Bailian video does not support delete")
+
+	logger.Infof(ctx, "VideoDeleteOfficial Bailian model: %s, taskId: %s start", b.Model, taskId)
+
+	now := gtime.TimestampMilli()
+	defer func() {
+		logger.Infof(ctx, "VideoDeleteOfficial Bailian model: %s totalTime: %d ms", b.Model, gtime.TimestampMilli()-now)
+	}()
+
+	if _, _, err = util.HttpPost(ctx, b.BaseUrl+fmt.Sprintf("/tasks/%s/cancel", taskId), b.header, nil, nil, b.Timeout, b.ProxyUrl, util.KeepUpstreamError(b.requestErrorHandler)); err != nil {
+		logger.Errorf(ctx, "VideoDeleteOfficial Bailian model: %s, error: %v", b.Model, err)
+		return err
+	}
+
+	logger.Infof(ctx, "VideoDeleteOfficial Bailian model: %s, taskId: %s finished", b.Model, taskId)
+
+	return nil
 }
