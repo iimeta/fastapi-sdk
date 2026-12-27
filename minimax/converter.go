@@ -188,6 +188,14 @@ func (m *MiniMax) ConvVideoJobResponse(ctx context.Context, data []byte) (respon
 		return response, err
 	}
 
+	// 创建时传了 response_format=flat, 任务字段平铺在顶层
+	if raw.Task == nil {
+		flat := new(model.MiniMaxVideoTask)
+		if json.Unmarshal(data, flat) == nil && flat.Id != "" && flat.Status != "" {
+			raw.Task, raw.Error = flat, nil
+		}
+	}
+
 	if raw.Error != nil {
 		err = m.apiErrorHandler(gconv.Int(raw.Error.HttpCode), raw.Error)
 		logger.Errorf(ctx, "ConvVideoJobResponse MiniMax model: %s, error: %v", m.Model, err)
@@ -398,7 +406,7 @@ func convMiniMaxStatus(status string) string {
 	case "failed":
 		return "failed"
 	case "cancelled":
-		return "deleted"
+		return "cancelled"
 	default:
 		return status
 	}
