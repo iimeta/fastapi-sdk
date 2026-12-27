@@ -280,6 +280,8 @@ func (b *Bailian) ConvVideoJobResponse(ctx context.Context, data []byte) (respon
 			}
 			response.Size = fmt.Sprintf("%dP%s", raw.Usage.SR, ratio)
 		}
+
+		response.Metrics = convBailianMetrics(raw.Usage)
 	}
 
 	// 任务级失败(task_status=FAILED)时错误信息位于 output 内
@@ -584,19 +586,45 @@ func convSizeToResolutionRatio(size string) (resolution, ratio string) {
 	return resolution, ratio
 }
 
+// 上游实际用量转为计费用量
+func convBailianMetrics(usage *model.BailianVideoUsage) *model.VideoMetrics {
+
+	metrics := &model.VideoMetrics{
+		InputSeconds:  usage.InputVideoDuration,
+		OutputSeconds: usage.OutputVideoDuration,
+	}
+
+	// 部分型号只返回总时长
+	if metrics.OutputSeconds == 0 && usage.Duration > metrics.InputSeconds {
+		metrics.OutputSeconds = usage.Duration - metrics.InputSeconds
+	}
+
+	switch {
+	case usage.SR >= 2160:
+		metrics.Resolution = "4k"
+	case usage.SR > 0:
+		metrics.Resolution = fmt.Sprintf("%dp", usage.SR)
+	}
+
+	hasVideoInput := usage.InputVideoDuration > 0
+	metrics.VideoInput = &hasVideoInput
+
+	return metrics
+}
+
 // 将百炼任务状态映射到系统标准状态
 func convBailianStatus(status string) string {
 	switch status {
-	case "PENDING":
+	case "PENDING", "SUSPENDED":
 		return "queued"
-	case "RUNNING":
+	case "RUNNING", "PRE-PROCESSING", "POST-PROCESSING":
 		return "in_progress"
 	case "SUCCEEDED":
 		return "completed"
 	case "FAILED":
 		return "failed"
 	case "CANCELED":
-		return "deleted"
+		return "cancelled"
 	case "UNKNOWN":
 		return "expired"
 	default:

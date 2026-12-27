@@ -255,8 +255,11 @@ func (v *VolcEngine) ConvVideoJobResponse(ctx context.Context, data []byte) (res
 		ResponseBytes: data,
 	}
 
-	expiresAt := raw.CreatedAt + int64(raw.ExecutionExpiresAfter)
-	response.ExpiresAt = &expiresAt
+	// 视频链接在任务完成后 24 小时内有效; execution_expires_after 是任务执行超时, 不是链接有效期
+	if raw.Status == "succeeded" && raw.UpdatedAt > 0 {
+		expiresAt := raw.UpdatedAt + 24*60*60
+		response.ExpiresAt = &expiresAt
+	}
 
 	if raw.Duration != nil && *raw.Duration > 0 {
 		response.Seconds = gconv.String(*raw.Duration)
@@ -281,6 +284,12 @@ func (v *VolcEngine) ConvVideoJobResponse(ctx context.Context, data []byte) (res
 			CompletionTokens: raw.Usage.CompletionTokens,
 			TotalTokens:      raw.Usage.TotalTokens,
 		}
+	}
+
+	response.Metrics = &model.VideoMetrics{
+		OutputSeconds: gconv.Float64(response.Seconds),
+		Resolution:    gstr.ToLower(raw.Resolution),
+		Audio:         raw.GenerateAudio,
 	}
 
 	if raw.Error != nil {
@@ -383,7 +392,7 @@ func convVolcStatus(status string) string {
 	case "failed":
 		return "failed"
 	case "cancelled":
-		return "deleted"
+		return "cancelled"
 	case "expired":
 		return "expired"
 	default:

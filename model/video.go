@@ -86,6 +86,20 @@ type VideoJobResponse struct {
 	ResponseBytes      []byte      `json:"-"`
 	ResponseHeaders    http.Header `json:"-"`
 	TotalTime          int64       `json:"-"`
+
+	Metrics *VideoMetrics `json:"-"` // 计费用量, 由各厂商转换时填充
+}
+
+// VideoMetrics 任务完成后上游返回的实际用量, 用于选择价格档位和计算花费.
+// 字段为零值表示上游没有返回该项, 计费时按创建任务时的估算值处理
+type VideoMetrics struct {
+	InputSeconds  float64 // 输入视频秒数
+	OutputSeconds float64 // 输出视频秒数
+	Resolution    string  // 实际输出分辨率, 如 720p、1080p、4k
+	DynamicRange  string  // 动态范围, 如 sdr、hdr
+	Audio         *bool   // 是否有声
+	VideoInput    *bool   // 是否含输入视频
+	ServedModel   string  // 实际服务型号
 }
 
 type VideoError struct {
