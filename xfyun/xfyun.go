@@ -20,6 +20,7 @@ import (
 	"github.com/gogf/gf/v2/util/gconv"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/model"
 	"github.com/iimeta/fastapi-sdk/v2/options"
 )
@@ -87,7 +88,7 @@ func NewAdapter(ctx context.Context, options *options.AdapterOptions) *Xfyun {
 		xfyun.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewAdapter Xfyun model: %s, key: %s", xfyun.Model, xfyun.Key)
+	logger.Infof(ctx, "NewAdapter Xfyun model: %s, key: %s", xfyun.Model, mask.Key(xfyun.Key))
 
 	return xfyun
 }

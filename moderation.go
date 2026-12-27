@@ -11,6 +11,7 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/model"
 	"github.com/iimeta/fastapi-sdk/v2/util"
 )
@@ -28,7 +29,7 @@ type ModerationClient struct {
 
 func NewModerationClient(ctx context.Context, model, key, baseURL, path string, timeout time.Duration, proxyUrl string, reqPassthroughParams []string, passthroughHeader map[string]string) *ModerationClient {
 
-	logger.Infof(ctx, "NewModerationClient OpenAI model: %s, key: %s", model, key)
+	logger.Infof(ctx, "NewModerationClient OpenAI model: %s, key: %s", model, mask.Key(key))
 
 	moderationClient := &ModerationClient{
 		model:                model,

@@ -12,6 +12,7 @@ import (
 	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/options"
 )
 
@@ -43,7 +44,7 @@ func NewAdapter(ctx context.Context, options *options.AdapterOptions) *OpenAI {
 		openai.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewAdapter OpenAI model: %s, key: %s", openai.Model, openai.Key)
+	logger.Infof(ctx, "NewAdapter OpenAI model: %s, key: %s", openai.Model, mask.Key(openai.Key))
 
 	return openai
 }
@@ -96,7 +97,7 @@ func NewAzureAdapter(ctx context.Context, options *options.AdapterOptions) *Open
 		azure.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewAzureAdapter OpenAI model: %s, baseUrl: %s, key: %s", azure.Model, azure.BaseUrl, azure.Key)
+	logger.Infof(ctx, "NewAzureAdapter OpenAI model: %s, baseUrl: %s, key: %s", azure.Model, azure.BaseUrl, mask.Key(azure.Key))
 
 	return azure
 }

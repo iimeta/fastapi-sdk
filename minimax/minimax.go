@@ -9,6 +9,7 @@ import (
 
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/model"
 	"github.com/iimeta/fastapi-sdk/v2/options"
 )
@@ -39,7 +40,7 @@ func NewAdapter(ctx context.Context, options *options.AdapterOptions) *MiniMax {
 		minimax.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewAdapter MiniMax model: %s, key: %s", minimax.Model, minimax.Key)
+	logger.Infof(ctx, "NewAdapter MiniMax model: %s, key: %s", minimax.Model, mask.Key(minimax.Key))
 
 	return minimax
 }

@@ -10,6 +10,7 @@ import (
 	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/model"
 	"github.com/iimeta/fastapi-sdk/v2/options"
 )
@@ -40,7 +41,7 @@ func NewAdapter(ctx context.Context, options *options.AdapterOptions) *Bailian {
 		bailian.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewAdapter Bailian model: %s, key: %s", bailian.Model, bailian.Key)
+	logger.Infof(ctx, "NewAdapter Bailian model: %s, key: %s", bailian.Model, mask.Key(bailian.Key))
 
 	return bailian
 }

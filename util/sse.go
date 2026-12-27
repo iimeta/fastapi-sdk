@@ -14,6 +14,7 @@ import (
 	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 )
 
 var (
@@ -40,11 +41,12 @@ type StreamReader struct {
 
 func SSEClient(ctx context.Context, rawURL string, header map[string]string, data any, timeout time.Duration, proxyURL string, requestErrorHandler RequestErrorHandler) (stream *StreamReader, err error) {
 
-	logger.Debugf(ctx, "SSEClient url: %s, header: %+v, data: %s, proxyURL: %s", rawURL, header, mustEncodeString(data), proxyURL)
+	logger.Debugf(ctx, "SSEClient url: %s, header: %+v, data: %s, proxyURL: %s", mask.URL(rawURL), mask.Header(header), mustEncodeString(data), mask.URL(proxyURL))
 
 	transport, err := httpTransport(proxyURL)
+	err = mask.Error(err)
 	if err != nil {
-		logger.Errorf(ctx, "SSEClient url: %s, header: %+v, data: %s, proxyURL: %s, error: %v", rawURL, header, mustEncodeString(data), proxyURL, err)
+		logger.Errorf(ctx, "SSEClient url: %s, header: %+v, data: %s, proxyURL: %s, error: %v", mask.URL(rawURL), mask.Header(header), mustEncodeString(data), mask.URL(proxyURL), err)
 		return nil, err
 	}
 
@@ -67,7 +69,7 @@ func SSEClient(ctx context.Context, rawURL string, header map[string]string, dat
 
 	request, err := http.NewRequestWithContext(ctx, "POST", rawURL, bodyReader)
 	if err != nil {
-		logger.Errorf(ctx, "SSEClient url: %s, header: %+v, data: %s, proxyURL: %s, error: %v", rawURL, header, mustEncodeString(data), proxyURL, err)
+		logger.Errorf(ctx, "SSEClient url: %s, header: %+v, data: %s, proxyURL: %s, error: %v", mask.URL(rawURL), mask.Header(header), mustEncodeString(data), mask.URL(proxyURL), err)
 		return nil, err
 	}
 
@@ -97,12 +99,13 @@ func SSEClient(ctx context.Context, rawURL string, header map[string]string, dat
 	}
 
 	response, err := client.Do(request)
+	err = mask.Error(err) // 错误会返回给上层并写入日志, 其中的链接可能带有密钥
 
 	decompressResponse(ctx, response)
 	noteUpstreamRequestId(ctx, response)
 
 	if err != nil {
-		logger.Errorf(ctx, "SSEClient url: %s, header: %+v, data: %s, proxyURL: %s, error: %v", rawURL, header, mustEncodeString(data), proxyURL, err)
+		logger.Errorf(ctx, "SSEClient url: %s, header: %+v, data: %s, proxyURL: %s, error: %v", mask.URL(rawURL), mask.Header(header), mustEncodeString(data), mask.URL(proxyURL), err)
 		if response != nil {
 			if err := response.Body.Close(); err != nil {
 				logger.Error(ctx, err)
@@ -125,7 +128,7 @@ func SSEClient(ctx context.Context, rawURL string, header map[string]string, dat
 
 		bytes, err := io.ReadAll(response.Body)
 		if err != nil {
-			logger.Errorf(ctx, "SSEClient url: %s, header: %+v, data: %s, proxyURL: %s, error: %v", rawURL, header, mustEncodeString(data), proxyURL, err)
+			logger.Errorf(ctx, "SSEClient url: %s, header: %+v, data: %s, proxyURL: %s, error: %v", mask.URL(rawURL), mask.Header(header), mustEncodeString(data), mask.URL(proxyURL), err)
 			return nil, err
 		}
 

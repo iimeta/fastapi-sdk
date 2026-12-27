@@ -17,6 +17,7 @@ import (
 	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 )
 
 type WebSocketConn struct {
@@ -28,7 +29,7 @@ type WebSocketConn struct {
 
 func WebSocketClient(ctx context.Context, wsURL string, requestHeader http.Header, messageType int, message []byte, proxyURL string) (*WebSocketConn, error) {
 
-	logger.Infof(ctx, "WebSocketClient wsURL: %s, proxyURL: %s", wsURL, proxyURL)
+	logger.Infof(ctx, "WebSocketClient wsURL: %s, proxyURL: %s", mask.URL(wsURL), mask.URL(proxyURL))
 
 	client := gclient.NewWebSocket()
 
@@ -38,8 +39,9 @@ func WebSocketClient(ctx context.Context, wsURL string, requestHeader http.Heade
 	if proxyURL != "" {
 
 		proxyUrl, err := webSocketProxyURL(proxyURL)
+		err = mask.Error(err)
 		if err != nil {
-			logger.Errorf(ctx, "WebSocketClient wsURL: %s, proxyURL: %s, error: %v", wsURL, proxyURL, err)
+			logger.Errorf(ctx, "WebSocketClient wsURL: %s, proxyURL: %s, error: %v", mask.URL(wsURL), mask.URL(proxyURL), err)
 			return nil, err
 		}
 
@@ -81,7 +83,7 @@ func WebSocketClient(ctx context.Context, wsURL string, requestHeader http.Heade
 			}
 		}
 
-		logger.Errorf(ctx, "WebSocketClient wsURL: %s, proxyURL: %s, error: %v", wsURL, proxyURL, err)
+		logger.Errorf(ctx, "WebSocketClient wsURL: %s, proxyURL: %s, error: %v", mask.URL(wsURL), mask.URL(proxyURL), err)
 
 		return nil, err
 	}
@@ -93,7 +95,7 @@ func WebSocketClient(ctx context.Context, wsURL string, requestHeader http.Heade
 
 	if message != nil {
 		if err = conn.WriteMessage(messageType, message); err != nil {
-			logger.Errorf(ctx, "WebSocketClient wsURL: %s, WriteMessage error: %v", wsURL, err)
+			logger.Errorf(ctx, "WebSocketClient wsURL: %s, WriteMessage error: %v", mask.URL(wsURL), err)
 
 			if e := webSocketConn.Close(); e != nil {
 				logger.Error(ctx, e)

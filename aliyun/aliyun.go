@@ -10,6 +10,7 @@ import (
 	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/model"
 	"github.com/iimeta/fastapi-sdk/v2/options"
 )
@@ -40,7 +41,7 @@ func NewAdapter(ctx context.Context, options *options.AdapterOptions) *Aliyun {
 		aliyun.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewAdapter Aliyun model: %s, key: %s", aliyun.Model, aliyun.Key)
+	logger.Infof(ctx, "NewAdapter Aliyun model: %s, key: %s", aliyun.Model, mask.Key(aliyun.Key))
 
 	return aliyun
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/model"
 	"github.com/iimeta/fastapi-sdk/v2/options"
 )
@@ -51,7 +52,7 @@ func NewAdapter(ctx context.Context, options *options.AdapterOptions) *Anthropic
 		anthropic.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewAdapter Anthropic model: %s, key: %s", anthropic.Model, anthropic.Key)
+	logger.Infof(ctx, "NewAdapter Anthropic model: %s, key: %s", anthropic.Model, mask.Key(anthropic.Key))
 
 	return anthropic
 }
@@ -82,7 +83,7 @@ func NewGcpAdapter(ctx context.Context, options *options.AdapterOptions) *Anthro
 		gcp.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewGcpAdapter Anthropic model: %s, key: %s", gcp.Model, gcp.Key)
+	logger.Infof(ctx, "NewGcpAdapter Anthropic model: %s, key: %s", gcp.Model, mask.Key(gcp.Key))
 
 	return gcp
 }
@@ -113,7 +114,7 @@ func NewAwsAdapter(ctx context.Context, options *options.AdapterOptions) *Anthro
 		}
 	}
 
-	logger.Infof(ctx, "NewAwsAdapter Anthropic model: %s, key: %s", aws.Model, aws.Key)
+	logger.Infof(ctx, "NewAwsAdapter Anthropic model: %s, key: %s", aws.Model, mask.Key(aws.Key))
 
 	return aws
 }

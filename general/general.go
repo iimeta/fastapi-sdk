@@ -8,6 +8,7 @@ import (
 
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/options"
 )
 
@@ -33,7 +34,7 @@ func NewAdapter(ctx context.Context, options *options.AdapterOptions) *General {
 		general.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewAdapter General model: %s, key: %s", general.Model, general.Key)
+	logger.Infof(ctx, "NewAdapter General model: %s, key: %s", general.Model, mask.Key(general.Key))
 
 	return general
 }

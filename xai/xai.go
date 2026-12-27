@@ -9,6 +9,7 @@ import (
 
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/options"
 )
 
@@ -38,7 +39,7 @@ func NewAdapter(ctx context.Context, options *options.AdapterOptions) *XAI {
 		xai.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewAdapter xAI model: %s, key: %s", xai.Model, xai.Key)
+	logger.Infof(ctx, "NewAdapter xAI model: %s, key: %s", xai.Model, mask.Key(xai.Key))
 
 	return xai
 }

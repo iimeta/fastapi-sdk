@@ -9,6 +9,7 @@ import (
 	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/options"
 )
 
@@ -38,7 +39,7 @@ func NewAdapter(ctx context.Context, options *options.AdapterOptions) *DeepSeek 
 		deepseek.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewAdapter DeepSeek model: %s, key: %s", deepseek.Model, deepseek.Key)
+	logger.Infof(ctx, "NewAdapter DeepSeek model: %s, key: %s", deepseek.Model, mask.Key(deepseek.Key))
 
 	return deepseek
 }
@@ -68,7 +69,7 @@ func NewAdapterBaidu(ctx context.Context, options *options.AdapterOptions) *Deep
 		baidu.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewAdapterBaidu DeepSeek model: %s, key: %s", baidu.Model, baidu.Key)
+	logger.Infof(ctx, "NewAdapterBaidu DeepSeek model: %s, key: %s", baidu.Model, mask.Key(baidu.Key))
 
 	return baidu
 }

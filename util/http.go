@@ -17,15 +17,17 @@ import (
 	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 )
 
 func HttpDo(ctx context.Context, method, rawURL string, header map[string]string, data, result any, timeout time.Duration, proxyURL string, requestErrorHandler RequestErrorHandler) ([]byte, http.Header, error) {
 
-	logger.Debugf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s", method, rawURL, header, mustEncodeString(data), proxyURL)
+	logger.Debugf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s", method, mask.URL(rawURL), mask.Header(header), mustEncodeString(data), mask.URL(proxyURL))
 
 	transport, err := httpTransport(proxyURL)
+	err = mask.Error(err)
 	if err != nil {
-		logger.Errorf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, error: %v", method, rawURL, header, mustEncodeString(data), proxyURL, err)
+		logger.Errorf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, error: %v", method, mask.URL(rawURL), mask.Header(header), mustEncodeString(data), mask.URL(proxyURL), err)
 		return nil, nil, err
 	}
 
@@ -48,7 +50,7 @@ func HttpDo(ctx context.Context, method, rawURL string, header map[string]string
 
 	request, err := http.NewRequestWithContext(ctx, method, rawURL, bodyReader)
 	if err != nil {
-		logger.Errorf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, error: %v", method, rawURL, header, mustEncodeString(data), proxyURL, err)
+		logger.Errorf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, error: %v", method, mask.URL(rawURL), mask.Header(header), mustEncodeString(data), mask.URL(proxyURL), err)
 		return nil, nil, err
 	}
 
@@ -67,6 +69,7 @@ func HttpDo(ctx context.Context, method, rawURL string, header map[string]string
 	}
 
 	response, err := client.Do(request)
+	err = mask.Error(err) // 错误会返回给上层并写入日志, 其中的链接可能带有密钥
 
 	decompressResponse(ctx, response)
 	noteUpstreamRequestId(ctx, response)
@@ -77,7 +80,7 @@ func HttpDo(ctx context.Context, method, rawURL string, header map[string]string
 
 			bytes, _ := io.ReadAll(response.Body)
 
-			logger.Errorf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, statusCode: %d, header: %+v, response: %s, error: %v", method, rawURL, header, mustEncodeString(data), proxyURL, response.StatusCode, response.Header, bytes, err)
+			logger.Errorf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, statusCode: %d, header: %+v, response: %s, error: %v", method, mask.URL(rawURL), mask.Header(header), mustEncodeString(data), mask.URL(proxyURL), response.StatusCode, mask.HttpHeader(response.Header), bytes, err)
 
 			if err := response.Body.Close(); err != nil {
 				logger.Error(ctx, err)
@@ -86,7 +89,7 @@ func HttpDo(ctx context.Context, method, rawURL string, header map[string]string
 			return nil, nil, err
 		}
 
-		logger.Errorf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, error: %v", method, rawURL, header, mustEncodeString(data), proxyURL, err)
+		logger.Errorf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, error: %v", method, mask.URL(rawURL), mask.Header(header), mustEncodeString(data), mask.URL(proxyURL), err)
 
 		return nil, nil, err
 	}
@@ -105,7 +108,7 @@ func HttpDo(ctx context.Context, method, rawURL string, header map[string]string
 
 		bytes, err := io.ReadAll(response.Body)
 		if err != nil {
-			logger.Errorf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, statusCode: %d, header: %+v, error: %v", method, rawURL, header, mustEncodeString(data), proxyURL, response.StatusCode, response.Header, err)
+			logger.Errorf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, statusCode: %d, header: %+v, error: %v", method, mask.URL(rawURL), mask.Header(header), mustEncodeString(data), mask.URL(proxyURL), response.StatusCode, mask.HttpHeader(response.Header), err)
 			return nil, nil, err
 		}
 
@@ -120,15 +123,15 @@ func HttpDo(ctx context.Context, method, rawURL string, header map[string]string
 
 	bytes, err := io.ReadAll(response.Body)
 	if err != nil {
-		logger.Errorf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, statusCode: %d, header: %+v, error: %v", method, rawURL, header, mustEncodeString(data), proxyURL, response.StatusCode, response.Header, err)
+		logger.Errorf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, statusCode: %d, header: %+v, error: %v", method, mask.URL(rawURL), mask.Header(header), mustEncodeString(data), mask.URL(proxyURL), response.StatusCode, mask.HttpHeader(response.Header), err)
 		return nil, nil, err
 	}
 
-	logger.Debugf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, statusCode: %d, header: %+v, response: %s", method, rawURL, header, mustEncodeString(data), proxyURL, response.StatusCode, response.Header, bytes)
+	logger.Debugf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, statusCode: %d, header: %+v, response: %s", method, mask.URL(rawURL), mask.Header(header), mustEncodeString(data), mask.URL(proxyURL), response.StatusCode, mask.HttpHeader(response.Header), bytes)
 
 	if bytes != nil && len(bytes) > 0 && result != nil {
 		if err = json.Unmarshal(bytes, result); err != nil {
-			logger.Errorf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, statusCode: %d, header: %+v, response: %s, error: %v", method, rawURL, header, mustEncodeString(data), proxyURL, response.StatusCode, response.Header, bytes, err)
+			logger.Errorf(ctx, "method: %s, url: %s, header: %+v, data: %s, proxyURL: %s, statusCode: %d, header: %+v, response: %s, error: %v", method, mask.URL(rawURL), mask.Header(header), mustEncodeString(data), mask.URL(proxyURL), response.StatusCode, mask.HttpHeader(response.Header), bytes, err)
 			return bytes, nil, errors.New(fmt.Sprintf("response: %s, error: %v", bytes, err))
 		}
 	}

@@ -11,6 +11,7 @@ import (
 	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/model"
 	"github.com/iimeta/fastapi-sdk/v2/util"
 )
@@ -25,7 +26,7 @@ type RealtimeClient struct {
 
 func NewRealtimeClient(ctx context.Context, model, key, baseURL, path string, proxyURL ...string) *RealtimeClient {
 
-	logger.Infof(ctx, "NewRealtimeClient OpenAI model: %s, key: %s", model, key)
+	logger.Infof(ctx, "NewRealtimeClient OpenAI model: %s, key: %s", model, mask.Key(key))
 
 	realtimeClient := &RealtimeClient{
 		model:   model,

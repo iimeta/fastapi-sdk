@@ -13,6 +13,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/model"
 	"github.com/iimeta/fastapi-sdk/v2/options"
 )
@@ -44,7 +45,7 @@ func NewAdapter(ctx context.Context, options *options.AdapterOptions) *ZhipuAI {
 		zhipuai.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewAdapter ZhipuAI model: %s, key: %s", zhipuai.Model, zhipuai.Key)
+	logger.Infof(ctx, "NewAdapter ZhipuAI model: %s, key: %s", zhipuai.Model, mask.Key(zhipuai.Key))
 
 	return zhipuai
 }

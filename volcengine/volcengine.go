@@ -8,6 +8,7 @@ import (
 
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/options"
 )
 
@@ -37,7 +38,7 @@ func NewAdapter(ctx context.Context, options *options.AdapterOptions) *VolcEngin
 		volcengine.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewAdapter VolcEngine model: %s, key: %s", volcengine.Model, volcengine.Key)
+	logger.Infof(ctx, "NewAdapter VolcEngine model: %s, key: %s", volcengine.Model, mask.Key(volcengine.Key))
 
 	return volcengine
 }

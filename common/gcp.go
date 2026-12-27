@@ -10,6 +10,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/util"
 )
 
@@ -48,13 +49,13 @@ func GetGcpToken(ctx context.Context, credential, proxyUrl string) (string, erro
 
 	adc := ApplicationDefaultCredentials{}
 	if err := json.Unmarshal([]byte(credential), &adc); err != nil {
-		logger.Errorf(ctx, "GetGcpToken json.Unmarshal key: %s, error: %v", credential, err)
+		logger.Errorf(ctx, "GetGcpToken json.Unmarshal key: %s, error: %v", mask.Key(credential), err)
 		return "", err
 	}
 
 	privateKey, err := jwt.ParseRSAPrivateKeyFromPEM([]byte(adc.PrivateKey))
 	if err != nil {
-		logger.Errorf(ctx, "GetGcpToken ParseRSAPrivateKeyFromPEM key: %s, error: %v", credential, err)
+		logger.Errorf(ctx, "GetGcpToken ParseRSAPrivateKeyFromPEM key: %s, error: %v", mask.Key(credential), err)
 		return "", err
 	}
 
@@ -72,7 +73,7 @@ func GetGcpToken(ctx context.Context, credential, proxyUrl string) (string, erro
 
 	assertion, err := token.SignedString(privateKey)
 	if err != nil {
-		logger.Errorf(ctx, "GetGcpToken SignedString key: %s, error: %v", credential, err)
+		logger.Errorf(ctx, "GetGcpToken SignedString key: %s, error: %v", mask.Key(credential), err)
 		return "", err
 	}
 
@@ -87,13 +88,13 @@ func GetGcpToken(ctx context.Context, credential, proxyUrl string) (string, erro
 
 	response := GcpTokenResponse{}
 	if _, _, err = util.HttpPost(ctx, gcpTokenUrl, header, []byte(data.Encode()), &response, 30*time.Second, proxyUrl, nil); err != nil {
-		logger.Errorf(ctx, "GetGcpToken HttpPost key: %s, error: %v", credential, err)
+		logger.Errorf(ctx, "GetGcpToken HttpPost key: %s, error: %v", mask.Key(credential), err)
 		return "", err
 	}
 
 	if response.AccessToken == "" {
 		err = errors.New("GetGcpToken access_token is empty")
-		logger.Errorf(ctx, "GetGcpToken key: %s, error: %v", credential, err)
+		logger.Errorf(ctx, "GetGcpToken key: %s, error: %v", mask.Key(credential), err)
 		return "", err
 	}
 

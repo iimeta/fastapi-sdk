@@ -10,6 +10,7 @@ import (
 	"github.com/gogf/gf/v2/encoding/gjson"
 	"github.com/iimeta/fastapi-sdk/v2/errors"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
+	"github.com/iimeta/fastapi-sdk/v2/mask"
 	"github.com/iimeta/fastapi-sdk/v2/model"
 	"github.com/iimeta/fastapi-sdk/v2/options"
 )
@@ -41,7 +42,7 @@ func NewAdapter(ctx context.Context, options *options.AdapterOptions) *Google {
 		google.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewAdapter Google model: %s, key: %s", google.Model, google.Key)
+	logger.Infof(ctx, "NewAdapter Google model: %s, key: %s", google.Model, mask.Key(google.Key))
 
 	return google
 }
@@ -64,7 +65,7 @@ func NewGcpAdapter(ctx context.Context, options *options.AdapterOptions) *Google
 		gcp.header[k] = v
 	}
 
-	logger.Infof(ctx, "NewGcpAdapter Google model: %s, key: %s", gcp.Model, gcp.Key)
+	logger.Infof(ctx, "NewGcpAdapter Google model: %s, key: %s", gcp.Model, mask.Key(gcp.Key))
 
 	return gcp
 }
