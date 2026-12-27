@@ -26,7 +26,7 @@ func (b *Bailian) VideoCreateOfficial(ctx context.Context, data []byte) (respons
 		b.Path = "/services/aigc/video-generation/video-synthesis"
 	}
 
-	if responseBytes, responseHeader, err = util.HttpPost(ctx, b.BaseUrl+b.Path, b.asyncHeader(), data, nil, b.Timeout, b.ProxyUrl, b.requestErrorHandler); err != nil {
+	if responseBytes, responseHeader, err = util.HttpPost(ctx, b.BaseUrl+b.Path, b.asyncHeader(), data, nil, b.Timeout, b.ProxyUrl, util.KeepUpstreamError(b.requestErrorHandler)); err != nil {
 		logger.Errorf(ctx, "VideoCreateOfficial Bailian model: %s, error: %v", b.Model, err)
 		return nil, nil, err
 	}
@@ -49,7 +49,7 @@ func (b *Bailian) VideoRetrieveOfficial(ctx context.Context, taskId string) (res
 		logger.Infof(ctx, "VideoRetrieveOfficial Bailian model: %s totalTime: %d ms", b.Model, gtime.TimestampMilli()-now)
 	}()
 
-	if responseBytes, responseHeader, err = util.HttpGet(ctx, b.BaseUrl+fmt.Sprintf("/tasks/%s", taskId), b.header, nil, nil, b.Timeout, b.ProxyUrl, b.requestErrorHandler); err != nil {
+	if responseBytes, responseHeader, err = util.HttpGet(ctx, b.BaseUrl+fmt.Sprintf("/tasks/%s", taskId), b.header, nil, nil, b.Timeout, b.ProxyUrl, util.KeepUpstreamError(b.requestErrorHandler)); err != nil {
 		logger.Errorf(ctx, "VideoRetrieveOfficial Bailian model: %s, error: %v", b.Model, err)
 		return nil, nil, err
 	}
