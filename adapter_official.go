@@ -7,6 +7,7 @@ import (
 	"github.com/iimeta/fastapi-sdk/v2/anthropic"
 	"github.com/iimeta/fastapi-sdk/v2/bailian"
 	"github.com/iimeta/fastapi-sdk/v2/consts"
+	"github.com/iimeta/fastapi-sdk/v2/elevenlabs"
 	"github.com/iimeta/fastapi-sdk/v2/general"
 	"github.com/iimeta/fastapi-sdk/v2/google"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
@@ -56,6 +57,8 @@ func NewAdapterOfficial(ctx context.Context, options *options.AdapterOptions) Ad
 		return minimax.NewAdapter(ctx, options)
 	case consts.PROVIDER_X:
 		return xai.NewAdapter(ctx, options)
+	case consts.PROVIDER_ELEVENLABS:
+		return elevenlabs.NewAdapter(ctx, options)
 	default:
 		return general.NewAdapter(ctx, options)
 	}

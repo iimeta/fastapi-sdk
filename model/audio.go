@@ -1,6 +1,7 @@
 package model
 
 import (
+	"io"
 	"mime/multipart"
 	"net/http"
 )
@@ -14,10 +15,12 @@ type SpeechRequest struct {
 }
 
 type SpeechResponse struct {
-	Data            []byte      `json:"-"`
-	ResponseBytes   []byte      `json:"-"`
-	ResponseHeaders http.Header `json:"-"`
-	TotalTime       int64       `json:"-"`
+	Data            []byte        `json:"-"`
+	Stream          io.ReadCloser `json:"-"` // 边收边发的音频流, 不为空时 Data 和 ResponseBytes 为空, 由调用方读取并关闭
+	StreamLength    int64         `json:"-"` // 音频流长度, 小于等于 0 表示未知
+	ResponseBytes   []byte        `json:"-"`
+	ResponseHeaders http.Header   `json:"-"`
+	TotalTime       int64         `json:"-"`
 }
 
 type AudioRequest struct {
@@ -41,6 +44,7 @@ type AudioResponse struct {
 		Type    string `json:"type"`
 		Seconds int    `json:"seconds"`
 	} `json:"usage"`
+	AudioSeconds    float64     `json:"-"` // 上游返回的实际音频时长, 单位: 秒
 	ResponseBytes   []byte      `json:"-"`
 	ResponseHeaders http.Header `json:"-"`
 	TotalTime       int64       `json:"-"`
