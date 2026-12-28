@@ -5,6 +5,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"testing"
 	"time"
 
@@ -111,4 +112,26 @@ func TestConvVideoJobResponse(t *testing.T) {
 	if got := convVolcStatus("cancelled"); got != "cancelled" {
 		t.Fatalf("cancelled => %s", got)
 	}
+}
+
+func TestTrimContentUrls(t *testing.T) {
+
+	content := map[string]any{
+		"video_url": "https://up/v.mp4", "last_frame_url": "https://up/l.png",
+		"extra_url": "https://up/x.mp4?X-Tos-Signature=1", "files": []any{"HTTP://up/a", "note", map[string]any{"url": " https://up/b", "size": 1}},
+		"note": "see https docs", "count": 2, "nothing": nil,
+	}
+
+	TrimContentUrls(content)
+
+	want := map[string]any{
+		"video_url": "https://up/v.mp4", "last_frame_url": "https://up/l.png",
+		"files": []any{"note", map[string]any{"size": 1}}, "note": "see https docs", "count": 2, "nothing": nil,
+	}
+
+	if !reflect.DeepEqual(content, want) {
+		t.Fatalf("content = %v", content)
+	}
+
+	TrimContentUrls(nil)
 }
