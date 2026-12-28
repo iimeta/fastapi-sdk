@@ -128,7 +128,7 @@ func (g *Google) InteractionsStream(ctx context.Context, data []byte) (responseC
 				return
 			}
 
-			if interactionRes.Error.Code != 0 {
+			if interactionRes.Error.Code != 0 || interactionRes.EventType == "error" {
 				logger.Errorf(ctx, "InteractionsStream Google model: %s, interactionRes: %s", g.Model, gjson.MustEncodeString(interactionRes))
 
 				err = g.interactionErrorHandler(&interactionRes)

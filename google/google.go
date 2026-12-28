@@ -82,7 +82,21 @@ func (g *Google) apiErrorHandler(response *model.GoogleChatCompletionRes) error 
 }
 
 func (g *Google) interactionErrorHandler(response *model.GoogleInteractionRes) error {
-	return errors.NewApiError(response.Error.Code, response.Error.Code, gjson.MustEncodeString(response), "api_error", "")
+
+	var code any = response.Error.Code
+
+	// Interactions 的错误码是蛇形字符串, 保留原值
+	if s := response.Error.Status; s != "" && s == strings.ToLower(s) {
+		code = s
+	}
+
+	// 错误事件可能不带错误码
+	status := response.Error.Code
+	if status == 0 {
+		status = http.StatusInternalServerError
+	}
+
+	return errors.NewApiError(status, code, gjson.MustEncodeString(response), "api_error", "")
 }
 
 func isGenerateContentPath(path string) bool {

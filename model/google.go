@@ -1,8 +1,11 @@
 package model
 
 import (
+	"encoding/json"
 	"net/http"
 	"time"
+
+	"github.com/gogf/gf/v2/util/gconv"
 )
 
 type GoogleChatCompletionReq struct {
@@ -200,6 +203,64 @@ type GoogleError struct {
 			Service string `json:"service"`
 		} `json:"metadata"`
 	} `json:"details"`
+}
+
+// 错误码兼容两种格式: generateContent 为数字, Interactions 为蛇形字符串(如 service_unavailable).
+// 字符串错误码保存在 Status, Code 取对应的 HTTP 状态码
+func (e *GoogleError) UnmarshalJSON(data []byte) error {
+
+	type alias GoogleError
+
+	res := struct {
+		*alias
+		Code any `json:"code"`
+	}{alias: (*alias)(e)}
+
+	if err := json.Unmarshal(data, &res); err != nil {
+		return err
+	}
+
+	switch code := res.Code.(type) {
+	case float64:
+		e.Code = int(code)
+	case string:
+		if e.Code = gconv.Int(code); e.Code == 0 && code != "" {
+			e.Code = googleErrorHttpStatus(code)
+			e.Status = code
+		}
+	}
+
+	return nil
+}
+
+func googleErrorHttpStatus(code string) int {
+	switch code {
+	case "invalid_request", "failed_precondition", "parameter_unknown":
+		return http.StatusBadRequest
+	case "authentication":
+		return http.StatusUnauthorized
+	case "payment_required":
+		return http.StatusPaymentRequired
+	case "permission_denied":
+		return http.StatusForbidden
+	case "not_found", "model_not_found":
+		return http.StatusNotFound
+	case "already_exists", "aborted":
+		return http.StatusConflict
+	case "out_of_range":
+		return http.StatusRequestedRangeNotSatisfiable
+	case "rate_limit_exceeded", "quota_exceeded", "too_many_requests":
+		return http.StatusTooManyRequests
+	case "cancelled":
+		return 499
+	case "unimplemented":
+		return http.StatusNotImplemented
+	case "service_unavailable":
+		return http.StatusServiceUnavailable
+	case "deadline_exceeded", "gateway_timeout":
+		return http.StatusGatewayTimeout
+	}
+	return http.StatusInternalServerError
 }
 
 type GoogleInteractionStep struct {
