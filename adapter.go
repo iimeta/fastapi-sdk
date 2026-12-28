@@ -11,6 +11,7 @@ import (
 	"github.com/iimeta/fastapi-sdk/v2/deepseek"
 	"github.com/iimeta/fastapi-sdk/v2/general"
 	"github.com/iimeta/fastapi-sdk/v2/google"
+	"github.com/iimeta/fastapi-sdk/v2/kling"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
 	"github.com/iimeta/fastapi-sdk/v2/minimax"
 	"github.com/iimeta/fastapi-sdk/v2/model"
@@ -93,6 +94,8 @@ func NewAdapter(ctx context.Context, options *options.AdapterOptions) AdapterGro
 		return minimax.NewAdapter(ctx, options)
 	case consts.PROVIDER_X:
 		return xai.NewAdapter(ctx, options)
+	case consts.PROVIDER_KLING:
+		return kling.NewAdapter(ctx, options)
 	case consts.PROVIDER_AWS_CLAUDE:
 		return anthropic.NewAwsAdapter(ctx, options)
 	case consts.PROVIDER_GCP_CLAUDE:

@@ -12,6 +12,7 @@ import (
 	"github.com/iimeta/fastapi-sdk/v2/deepseek"
 	"github.com/iimeta/fastapi-sdk/v2/general"
 	"github.com/iimeta/fastapi-sdk/v2/google"
+	"github.com/iimeta/fastapi-sdk/v2/kling"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
 	"github.com/iimeta/fastapi-sdk/v2/minimax"
 	"github.com/iimeta/fastapi-sdk/v2/model"
@@ -102,6 +103,8 @@ func NewConverter(ctx context.Context, options *options.AdapterOptions) Converte
 		return &minimax.MiniMax{AdapterOptions: options}
 	case consts.PROVIDER_X:
 		return &xai.XAI{AdapterOptions: options}
+	case consts.PROVIDER_KLING:
+		return &kling.Kling{AdapterOptions: options}
 	case consts.PROVIDER_AWS_CLAUDE:
 		return &anthropic.Anthropic{AdapterOptions: options}
 	case consts.PROVIDER_GCP_CLAUDE:

@@ -19,6 +19,7 @@ func TestParseVideoTaskId(t *testing.T) {
 		{"xAI 取 request_id", consts.PROVIDER_X, `{"request_id":"A"}`, "A"},
 		{"MiniMax 取 task_id", consts.PROVIDER_MINIMAX, `{"task_id":"A","request_id":"R"}`, "A"},
 		{"火山取 id", consts.PROVIDER_VOLC_ENGINE, `{"id":"A"}`, "A"},
+		{"可灵取 data.id 而不是 request_id", consts.PROVIDER_KLING, `{"code":0,"message":"SUCCEED","request_id":"R","data":{"id":"893605946402811985"}}`, "893605946402811985"},
 		{"其他厂商取 id", consts.PROVIDER_OPENAI, `{"id":"A","request_id":"R"}`, "A"},
 		{"其他厂商不把 request_id 当任务号", consts.PROVIDER_OPENAI, `{"request_id":"R"}`, ""},
 		{"非 JSON", consts.PROVIDER_VOLC_ENGINE, `<html>`, ""},

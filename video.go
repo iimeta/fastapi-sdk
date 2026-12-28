@@ -11,6 +11,7 @@ var videoTaskIdPaths = map[string][]string{
 	consts.PROVIDER_VOLC_ENGINE: {"id"},
 	consts.PROVIDER_MINIMAX:     {"task_id"},
 	consts.PROVIDER_X:           {"request_id", "id"},
+	consts.PROVIDER_KLING:       {"data.id"},
 }
 
 // ParseVideoTaskId 按厂商解析创建视频任务响应中的上游任务号, 取不到返回空串.
