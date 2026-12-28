@@ -35,6 +35,7 @@ type ChatCompletionRequest struct {
 	Audio               *Audio                        `json:"audio,omitempty"`
 	WebSearchOptions    any                           `json:"web_search_options,omitempty"`
 	EnableThinking      *bool                         `json:"enable_thinking,omitempty"`
+	Thinking            any                           `json:"thinking,omitempty"` // 深度思考, 目前只有火山会提交给上游
 	SearchParameters    any                           `json:"search_parameters,omitempty"`
 	Deferred            *bool                         `json:"deferred,omitempty"`
 	PromptCacheKey      string                        `json:"prompt_cache_key,omitempty"`
