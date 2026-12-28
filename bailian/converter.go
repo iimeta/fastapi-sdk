@@ -606,6 +606,8 @@ func convBailianMetrics(usage *model.BailianVideoUsage) *model.VideoMetrics {
 		metrics.Resolution = fmt.Sprintf("%dp", usage.SR)
 	}
 
+	metrics.Size = consts.VideoPricingSize(metrics.Resolution, usage.Ratio)
+
 	hasVideoInput := usage.InputVideoDuration > 0
 	metrics.VideoInput = &hasVideoInput
 

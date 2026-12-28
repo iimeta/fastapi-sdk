@@ -290,6 +290,7 @@ func (v *VolcEngine) ConvVideoJobResponse(ctx context.Context, data []byte) (res
 		OutputSeconds: gconv.Float64(response.Seconds),
 		Resolution:    gstr.ToLower(raw.Resolution),
 		Audio:         raw.GenerateAudio,
+		Size:          consts.VideoPricingSize(raw.Resolution, raw.Ratio),
 	}
 
 	if raw.Error != nil {

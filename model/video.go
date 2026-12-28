@@ -100,6 +100,7 @@ type VideoMetrics struct {
 	Audio         *bool   // 是否有声
 	VideoInput    *bool   // 是否含输入视频
 	ServedModel   string  // 实际服务型号
+	Size          string  // 实际分辨率和比例对应的定价尺寸, 如 1920x1080
 }
 
 type VideoError struct {
