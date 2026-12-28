@@ -12,6 +12,7 @@ type UpstreamError struct {
 	Header         http.Header
 	Body           []byte
 	Err            error
+	IsAccountError bool // 渠道账号自身的错误(密钥失效、欠费、资源包用尽等), 与请求内容无关, 用同一密钥重试没有意义
 }
 
 func NewUpstreamError(httpStatusCode int, header http.Header, body []byte, err error) error {
