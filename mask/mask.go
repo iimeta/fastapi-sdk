@@ -120,8 +120,10 @@ func Error(err error) error {
 	return err
 }
 
-// 文本中常见格式的密钥
+// 文本中常见格式的密钥, 文件内容换成类型和大小
 func Text(text string) string {
+
+	text = Media(text)
 
 	if len(text) > maxTextBytes {
 		return text
@@ -207,9 +209,7 @@ func Args(args []any) []any {
 		case string:
 			masked[i] = Text(v)
 		case []byte:
-			if len(v) <= maxTextBytes {
-				masked[i] = Text(string(v))
-			}
+			masked[i] = Text(string(v))
 		case error:
 			if v != nil {
 				if text := v.Error(); Text(text) != text {
