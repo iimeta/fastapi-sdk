@@ -18,6 +18,7 @@ import (
 	"github.com/iimeta/fastapi-sdk/v2/model"
 	"github.com/iimeta/fastapi-sdk/v2/openai"
 	"github.com/iimeta/fastapi-sdk/v2/options"
+	"github.com/iimeta/fastapi-sdk/v2/sand"
 	"github.com/iimeta/fastapi-sdk/v2/volcengine"
 	"github.com/iimeta/fastapi-sdk/v2/xai"
 	"github.com/iimeta/fastapi-sdk/v2/xfyun"
@@ -105,6 +106,8 @@ func NewConverter(ctx context.Context, options *options.AdapterOptions) Converte
 		return &xai.XAI{AdapterOptions: options}
 	case consts.PROVIDER_KLING:
 		return &kling.Kling{AdapterOptions: options}
+	case consts.PROVIDER_SAND:
+		return &sand.Sand{General: &general.General{AdapterOptions: options}}
 	case consts.PROVIDER_AWS_CLAUDE:
 		return &anthropic.Anthropic{AdapterOptions: options}
 	case consts.PROVIDER_GCP_CLAUDE:

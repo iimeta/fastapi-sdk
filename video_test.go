@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/iimeta/fastapi-sdk/v2/consts"
+	"github.com/iimeta/fastapi-sdk/v2/errors"
 )
 
 func TestParseVideoTaskId(t *testing.T) {
@@ -31,5 +32,18 @@ func TestParseVideoTaskId(t *testing.T) {
 				t.Fatalf("got %q, want %q", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestParseVideoErrorTaskId(t *testing.T) {
+
+	err := errors.NewUpstreamError(503, nil, []byte(`{"code":"service_unavailable","message":"x","details":{"generation_id":"987654321"}}`), errors.New("x"))
+
+	if got := ParseVideoErrorTaskId(consts.PROVIDER_SAND, err); got != "987654321" {
+		t.Fatalf("got %q", got)
+	}
+
+	if got := ParseVideoErrorTaskId(consts.PROVIDER_VOLC_ENGINE, err); got != "" {
+		t.Fatalf("got %q", got)
 	}
 }
