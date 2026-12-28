@@ -38,6 +38,8 @@ func (g *General) ConvChatCompletionsRequest(ctx context.Context, data any) (req
 		}
 	}
 
+	request.Thinking = nil
+
 	if g.IsSupportSystemRole != nil {
 		request.Messages = common.HandleMessages(request.Messages, *g.IsSupportSystemRole)
 	} else {

@@ -39,6 +39,8 @@ func (o *OpenAI) ConvChatCompletionsRequest(ctx context.Context, data any) (requ
 		}
 	}
 
+	request.Thinking = nil
+
 	for _, message := range request.Messages {
 		if message.Role == consts.ROLE_SYSTEM && (gstr.HasPrefix(request.Model, "o1") || gstr.HasPrefix(request.Model, "o3")) {
 			message.Role = consts.ROLE_DEVELOPER

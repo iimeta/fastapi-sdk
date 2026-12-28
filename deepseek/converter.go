@@ -35,6 +35,8 @@ func (d *DeepSeek) ConvChatCompletionsRequest(ctx context.Context, data any) (re
 		}
 	}
 
+	request.Thinking = nil
+
 	if d.IsSupportSystemRole != nil {
 		request.Messages = common.HandleMessages(request.Messages, *d.IsSupportSystemRole)
 	}

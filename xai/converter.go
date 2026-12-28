@@ -42,6 +42,8 @@ func (x *XAI) ConvChatCompletionsRequest(ctx context.Context, data any) (request
 		}
 	}
 
+	request.Thinking = nil
+
 	if request.Stream {
 		// 默认让流式返回usage
 		if request.StreamOptions == nil {
