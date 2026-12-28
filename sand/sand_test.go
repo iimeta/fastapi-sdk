@@ -145,3 +145,36 @@ func TestConvVideoCreateRequestRejectsAsset(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestAsset(t *testing.T) {
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+
+		if r.URL.Path == "/v1/assets/2" {
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = io.WriteString(w, `{"code":"00005","message":"not found","details":null}`)
+			return
+		}
+
+		if r.Method == http.MethodPost {
+			if body, _ := io.ReadAll(r.Body); string(body) != "--b form" || r.Header.Get("Content-Type") != "multipart/form-data; boundary=b" || r.ContentLength != 8 {
+				t.Errorf("content-type: %s, length: %d, body: %s", r.Header.Get("Content-Type"), r.ContentLength, body)
+			}
+		}
+
+		_, _ = io.WriteString(w, `{"id":9007199254740993}`)
+	}))
+	defer server.Close()
+
+	ctx := context.Background()
+	s := NewAdapter(ctx, &options.AdapterOptions{BaseUrl: server.URL, Key: "k", Header: map[string]string{"Content-Type": "multipart/form-data; boundary=b"}})
+
+	if data, err := s.AssetUpload(ctx, []byte("--b form")); err != nil || string(data) != `{"id":9007199254740993}` {
+		t.Fatalf("data: %s, err: %v", data, err)
+	}
+
+	upstream := &errors.UpstreamError{}
+	if _, err := s.AssetDelete(ctx, "2"); !errors.As(err, &upstream) || upstream.HttpStatusCode != http.StatusNotFound {
+		t.Fatalf("err = %v", err)
+	}
+}
