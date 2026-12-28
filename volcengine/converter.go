@@ -37,6 +37,8 @@ func (v *VolcEngine) ConvChatCompletionsRequest(ctx context.Context, data any) (
 		}
 	}
 
+	request.PromptCacheOptions = nil
+
 	if v.IsSupportSystemRole != nil {
 		request.Messages = common.HandleMessages(request.Messages, *v.IsSupportSystemRole)
 	} else {

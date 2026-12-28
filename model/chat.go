@@ -39,6 +39,7 @@ type ChatCompletionRequest struct {
 	SearchParameters    any                           `json:"search_parameters,omitempty"`
 	Deferred            *bool                         `json:"deferred,omitempty"`
 	PromptCacheKey      string                        `json:"prompt_cache_key,omitempty"`
+	PromptCacheOptions  any                           `json:"prompt_cache_options,omitempty"` // 提示词缓存选项, 含缓存时长 ttl, 目前只提交给 OpenAI 协议的上游
 	SafetyIdentifier    string                        `json:"safety_identifier,omitempty"`
 }
 
@@ -104,13 +105,20 @@ type Usage struct {
 	CostInUsdTicks             int64                   `json:"cost_in_usd_ticks,omitempty"`
 }
 
+// CacheWriteTokensDetails OpenAI 缓存写入按时长的明细, 两档不重叠, 加起来等于 cache_write_tokens
+type CacheWriteTokensDetails struct {
+	Ttl30MTokens int `json:"ttl_30m_tokens"`
+	Ttl12HTokens int `json:"ttl_12h_tokens"`
+}
+
 type PromptTokensDetails struct {
-	AudioTokens      int `json:"audio_tokens,omitempty"`
-	CachedTokens     int `json:"cached_tokens,omitempty"`
-	ReasoningTokens  int `json:"reasoning_tokens,omitempty"`
-	TextTokens       int `json:"text_tokens,omitempty"`
-	ImageTokens      int `json:"image_tokens,omitempty"`
-	CacheWriteTokens int `json:"cache_write_tokens,omitempty"`
+	AudioTokens             int                      `json:"audio_tokens,omitempty"`
+	CachedTokens            int                      `json:"cached_tokens,omitempty"`
+	ReasoningTokens         int                      `json:"reasoning_tokens,omitempty"`
+	TextTokens              int                      `json:"text_tokens,omitempty"`
+	ImageTokens             int                      `json:"image_tokens,omitempty"`
+	CacheWriteTokens        int                      `json:"cache_write_tokens,omitempty"`
+	CacheWriteTokensDetails *CacheWriteTokensDetails `json:"cache_write_tokens_details,omitempty"`
 }
 
 type CompletionTokensDetails struct {
@@ -126,10 +134,11 @@ type CompletionTokensDetails struct {
 }
 
 type InputTokensDetails struct {
-	TextTokens       int `json:"text_tokens,omitempty"`
-	ImageTokens      int `json:"image_tokens,omitempty"`
-	CachedTokens     int `json:"cached_tokens,omitempty"`
-	CacheWriteTokens int `json:"cache_write_tokens,omitempty"`
+	TextTokens              int                      `json:"text_tokens,omitempty"`
+	ImageTokens             int                      `json:"image_tokens,omitempty"`
+	CachedTokens            int                      `json:"cached_tokens,omitempty"`
+	CacheWriteTokens        int                      `json:"cache_write_tokens,omitempty"`
+	CacheWriteTokensDetails *CacheWriteTokensDetails `json:"cache_write_tokens_details,omitempty"`
 }
 
 type OutputTokensDetails struct {
