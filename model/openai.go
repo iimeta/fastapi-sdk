@@ -23,6 +23,7 @@ type OpenAIResponsesReq struct {
 	TopP               float32                   `json:"top_p,omitempty"`
 	Truncation         string                    `json:"truncation,omitempty"`
 	User               string                    `json:"user,omitempty"`
+	PromptCacheOptions any                       `json:"prompt_cache_options,omitempty"`
 }
 
 type OpenAIResponsesRes struct {
@@ -131,10 +132,11 @@ type OpenAIResponsesOutput struct {
 }
 
 type OpenAIResponsesContent struct {
-	Type        string `json:"type"`
-	Text        string `json:"text,omitempty"`
-	ImageUrl    string `json:"image_url,omitempty"`
-	Annotations []any  `json:"annotations,omitempty"`
+	Type                  string `json:"type"`
+	Text                  string `json:"text,omitempty"`
+	ImageUrl              string `json:"image_url,omitempty"`
+	Annotations           []any  `json:"annotations,omitempty"`
+	PromptCacheBreakpoint any    `json:"prompt_cache_breakpoint,omitempty"`
 }
 
 type OpenAIResponsesItem struct {
