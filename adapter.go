@@ -9,6 +9,7 @@ import (
 	"github.com/iimeta/fastapi-sdk/v2/bailian"
 	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/deepseek"
+	"github.com/iimeta/fastapi-sdk/v2/elevenlabs"
 	"github.com/iimeta/fastapi-sdk/v2/general"
 	"github.com/iimeta/fastapi-sdk/v2/google"
 	"github.com/iimeta/fastapi-sdk/v2/kling"
@@ -105,6 +106,8 @@ func NewAdapter(ctx context.Context, options *options.AdapterOptions) AdapterGro
 		return anthropic.NewGcpAdapter(ctx, options)
 	case consts.PROVIDER_GCP_GEMINI:
 		return google.NewGcpAdapter(ctx, options)
+	case consts.PROVIDER_ELEVENLABS:
+		return elevenlabs.NewAdapter(ctx, options)
 	default:
 		return general.NewAdapter(ctx, options)
 	}

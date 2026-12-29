@@ -21,6 +21,7 @@ const (
 	PROVIDER_GCP_CLAUDE     = "GCPClaude"
 	PROVIDER_GCP_GEMINI     = "GCPGemini"
 	PROVIDER_FASTAPI        = "FastAPI"
+	PROVIDER_ELEVENLABS     = "ElevenLabs"
 	PROVIDER_TYPESAFE       = "TypeSafe"
 )
 
