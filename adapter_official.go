@@ -9,10 +9,12 @@ import (
 	"github.com/iimeta/fastapi-sdk/v2/consts"
 	"github.com/iimeta/fastapi-sdk/v2/general"
 	"github.com/iimeta/fastapi-sdk/v2/google"
+	"github.com/iimeta/fastapi-sdk/v2/kling"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
 	"github.com/iimeta/fastapi-sdk/v2/minimax"
 	"github.com/iimeta/fastapi-sdk/v2/model"
 	"github.com/iimeta/fastapi-sdk/v2/options"
+	"github.com/iimeta/fastapi-sdk/v2/sand"
 	"github.com/iimeta/fastapi-sdk/v2/volcengine"
 	"github.com/iimeta/fastapi-sdk/v2/xai"
 )
@@ -56,6 +58,10 @@ func NewAdapterOfficial(ctx context.Context, options *options.AdapterOptions) Ad
 		return minimax.NewAdapter(ctx, options)
 	case consts.PROVIDER_X:
 		return xai.NewAdapter(ctx, options)
+	case consts.PROVIDER_KLING:
+		return kling.NewAdapter(ctx, options)
+	case consts.PROVIDER_SAND:
+		return sand.NewAdapter(ctx, options)
 	default:
 		return general.NewAdapter(ctx, options)
 	}
