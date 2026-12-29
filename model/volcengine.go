@@ -95,6 +95,8 @@ type VolcVideoTaskRes struct {
 	DraftTaskId           string                  `json:"draft_task_id,omitempty"`
 	ServiceTier           string                  `json:"service_tier,omitempty"`
 	ExecutionExpiresAfter int                     `json:"execution_expires_after,omitempty"`
+	OutputFormat          string                  `json:"output_format,omitempty"` // mp4 / mov
+	Priority              *int                    `json:"priority,omitempty"`      // 排队优先级
 	Usage                 *VolcVideoUsage         `json:"usage,omitempty"`
 }
 

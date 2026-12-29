@@ -19,7 +19,7 @@ func (x *XAI) VideoCreateOfficial(ctx context.Context, data []byte) (responseByt
 		logger.Infof(ctx, "VideoCreateOfficial xAI model: %s totalTime: %d ms", x.Model, gtime.TimestampMilli()-now)
 	}()
 
-	if responseBytes, responseHeader, err = util.HttpPost(ctx, x.BaseUrl+x.videoCreatePath(), x.header, data, nil, x.Timeout, x.ProxyUrl, x.requestErrorHandler); err != nil {
+	if responseBytes, responseHeader, err = util.HttpPost(ctx, x.BaseUrl+x.videoCreatePath(), x.header, data, nil, x.Timeout, x.ProxyUrl, util.KeepUpstreamError(x.requestErrorHandler)); err != nil {
 		logger.Errorf(ctx, "VideoCreateOfficial xAI model: %s, error: %v", x.Model, err)
 		return nil, nil, err
 	}
@@ -38,7 +38,7 @@ func (x *XAI) VideoListOfficial(ctx context.Context, params model.VolcVideoListR
 		logger.Infof(ctx, "VideoListOfficial xAI model: %s totalTime: %d ms", x.Model, gtime.TimestampMilli()-now)
 	}()
 
-	if responseBytes, responseHeader, err = util.HttpGet(ctx, x.BaseUrl+x.videoCreatePath(), x.header, params, nil, x.Timeout, x.ProxyUrl, x.requestErrorHandler); err != nil {
+	if responseBytes, responseHeader, err = util.HttpGet(ctx, x.BaseUrl+x.videoCreatePath(), x.header, params, nil, x.Timeout, x.ProxyUrl, util.KeepUpstreamError(x.requestErrorHandler)); err != nil {
 		logger.Errorf(ctx, "VideoListOfficial xAI model: %s, error: %v", x.Model, err)
 		return nil, nil, err
 	}
@@ -57,7 +57,7 @@ func (x *XAI) VideoRetrieveOfficial(ctx context.Context, taskId string) (respons
 		logger.Infof(ctx, "VideoRetrieveOfficial xAI model: %s totalTime: %d ms", x.Model, gtime.TimestampMilli()-now)
 	}()
 
-	if responseBytes, responseHeader, err = util.HttpGet(ctx, x.BaseUrl+x.videoRetrievePath(taskId), x.header, nil, nil, x.Timeout, x.ProxyUrl, x.requestErrorHandler); err != nil {
+	if responseBytes, responseHeader, err = util.HttpGet(ctx, x.BaseUrl+x.videoRetrievePath(taskId), x.header, nil, nil, x.Timeout, x.ProxyUrl, util.KeepUpstreamError(x.requestErrorHandler)); err != nil {
 		logger.Errorf(ctx, "VideoRetrieveOfficial xAI model: %s, error: %v", x.Model, err)
 		return nil, nil, err
 	}
@@ -76,7 +76,7 @@ func (x *XAI) VideoDeleteOfficial(ctx context.Context, taskId string) (err error
 		logger.Infof(ctx, "VideoDeleteOfficial xAI model: %s totalTime: %d ms", x.Model, gtime.TimestampMilli()-now)
 	}()
 
-	if _, _, err = util.HttpDelete(ctx, x.BaseUrl+x.videoRetrievePath(taskId), x.header, nil, nil, x.Timeout, x.ProxyUrl, x.requestErrorHandler); err != nil {
+	if _, _, err = util.HttpDelete(ctx, x.BaseUrl+x.videoRetrievePath(taskId), x.header, nil, nil, x.Timeout, x.ProxyUrl, util.KeepUpstreamError(x.requestErrorHandler)); err != nil {
 		logger.Errorf(ctx, "VideoDeleteOfficial xAI model: %s, error: %v", x.Model, err)
 		return err
 	}

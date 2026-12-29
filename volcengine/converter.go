@@ -37,6 +37,8 @@ func (v *VolcEngine) ConvChatCompletionsRequest(ctx context.Context, data any) (
 		}
 	}
 
+	request.PromptCacheOptions = nil
+
 	if v.IsSupportSystemRole != nil {
 		request.Messages = common.HandleMessages(request.Messages, *v.IsSupportSystemRole)
 	} else {
@@ -255,8 +257,11 @@ func (v *VolcEngine) ConvVideoJobResponse(ctx context.Context, data []byte) (res
 		ResponseBytes: data,
 	}
 
-	expiresAt := raw.CreatedAt + int64(raw.ExecutionExpiresAfter)
-	response.ExpiresAt = &expiresAt
+	// 视频链接在任务完成后 24 小时内有效; execution_expires_after 是任务执行超时, 不是链接有效期
+	if raw.Status == "succeeded" && raw.UpdatedAt > 0 {
+		expiresAt := raw.UpdatedAt + 24*60*60
+		response.ExpiresAt = &expiresAt
+	}
 
 	if raw.Duration != nil && *raw.Duration > 0 {
 		response.Seconds = gconv.String(*raw.Duration)
@@ -274,13 +279,23 @@ func (v *VolcEngine) ConvVideoJobResponse(ctx context.Context, data []byte) (res
 
 	if raw.Content != nil {
 		response.VideoUrl = raw.Content.VideoUrl
+		response.LastFrameUrl = raw.Content.LastFrameUrl
 	}
+
+	response.OutputFormat = raw.OutputFormat
 
 	if raw.Usage != nil {
 		response.Usage = &model.Usage{
 			CompletionTokens: raw.Usage.CompletionTokens,
 			TotalTokens:      raw.Usage.TotalTokens,
 		}
+	}
+
+	response.Metrics = &model.VideoMetrics{
+		OutputSeconds: gconv.Float64(response.Seconds),
+		Resolution:    gstr.ToLower(raw.Resolution),
+		Audio:         raw.GenerateAudio,
+		Size:          consts.VideoPricingSize(raw.Resolution, raw.Ratio),
 	}
 
 	if raw.Error != nil {
@@ -383,7 +398,7 @@ func convVolcStatus(status string) string {
 	case "failed":
 		return "failed"
 	case "cancelled":
-		return "deleted"
+		return "cancelled"
 	case "expired":
 		return "expired"
 	default:

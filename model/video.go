@@ -86,6 +86,25 @@ type VideoJobResponse struct {
 	ResponseBytes      []byte      `json:"-"`
 	ResponseHeaders    http.Header `json:"-"`
 	TotalTime          int64       `json:"-"`
+
+	Metrics      *VideoMetrics `json:"-"` // 计费用量, 由各厂商转换时填充
+	LastFrameUrl string        `json:"-"` // 尾帧图地址
+	OutputFormat string        `json:"-"` // 视频文件格式, 如 mp4、mov
+	ExtraUrls    []string      `json:"-"` // 除 VideoUrl 外的其他结果文件地址, 如水印视频、多个输出
+}
+
+// VideoMetrics 任务完成后上游返回的实际用量, 用于选择价格档位和计算花费.
+// 字段为零值表示上游没有返回该项, 计费时按创建任务时的估算值处理
+type VideoMetrics struct {
+	InputSeconds  float64 // 输入视频秒数
+	OutputSeconds float64 // 输出视频秒数
+	Resolution    string  // 实际输出分辨率, 如 720p、1080p、4k
+	DynamicRange  string  // 动态范围, 如 sdr、hdr
+	Audio         *bool   // 是否有声
+	VideoInput    *bool   // 是否含输入视频
+	ServedModel   string  // 实际服务型号
+	Size          string  // 实际分辨率和比例对应的定价尺寸, 如 1920x1080
+	FileSeconds   float64 // 视频文件的实际时长, 不是计费用量, 只在没有用量也不知道请求时长时用于估算
 }
 
 type VideoError struct {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/gogf/gf/v2/os/gtime"
 	"github.com/iimeta/fastapi-sdk/v2/logger"
@@ -118,11 +119,7 @@ func (v *VolcEngine) VideoRetrieve(ctx context.Context, request model.VideoRetri
 		logger.Infof(ctx, "VideoRetrieve VolcEngine model: %s totalTime: %d ms", v.Model, response.TotalTime)
 	}()
 
-	if v.Path == "" {
-		v.Path = fmt.Sprintf("/contents/generations/tasks/%s", request.VideoId)
-	}
-
-	bytes, _, err := util.HttpGet(ctx, v.BaseUrl+v.Path, v.header, nil, nil, v.Timeout, v.ProxyUrl, v.requestErrorHandler)
+	bytes, _, err := util.HttpGet(ctx, v.BaseUrl+v.videoTaskPath(request.VideoId), v.header, nil, nil, v.Timeout, v.ProxyUrl, v.requestErrorHandler)
 	if err != nil {
 		logger.Errorf(ctx, "VideoRetrieve VolcEngine model: %s, error: %v", v.Model, err)
 		return response, err
@@ -148,11 +145,7 @@ func (v *VolcEngine) VideoDelete(ctx context.Context, request model.VideoDeleteR
 		logger.Infof(ctx, "VideoDelete VolcEngine model: %s totalTime: %d ms", v.Model, response.TotalTime)
 	}()
 
-	if v.Path == "" {
-		v.Path = fmt.Sprintf("/contents/generations/tasks/%s", request.VideoId)
-	}
-
-	bytes, _, err := util.HttpDelete(ctx, v.BaseUrl+v.Path, v.header, nil, nil, v.Timeout, v.ProxyUrl, v.requestErrorHandler)
+	bytes, _, err := util.HttpDelete(ctx, v.BaseUrl+v.videoTaskPath(request.VideoId), v.header, nil, nil, v.Timeout, v.ProxyUrl, v.requestErrorHandler)
 	if err != nil {
 		logger.Errorf(ctx, "VideoDelete VolcEngine model: %s, error: %v", v.Model, err)
 		return response, err
@@ -208,4 +201,19 @@ func (v *VolcEngine) VideoContent(ctx context.Context, request model.VideoConten
 	logger.Infof(ctx, "VideoContent VolcEngine model: %s, videoId: %s finished, size: %d bytes", v.Model, request.VideoId, len(data))
 
 	return response, nil
+}
+
+// 单个任务的路径: 渠道配置了自定义路径时, 该路径指向任务集合, 查询和删除需要在后面拼上任务号
+func (v *VolcEngine) videoTaskPath(taskId string) string {
+
+	path := strings.TrimRight(v.Path, "/")
+	if path == "" {
+		path = "/contents/generations/tasks"
+	}
+
+	if strings.HasSuffix(path, "/"+taskId) {
+		return path
+	}
+
+	return path + "/" + taskId
 }

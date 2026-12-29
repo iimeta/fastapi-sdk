@@ -247,6 +247,16 @@ func (b *Bailian) ConvVideoJobResponse(ctx context.Context, data []byte) (respon
 	response.Status = convBailianStatus(raw.Output.TaskStatus)
 	response.Prompt = raw.Output.OrigPrompt
 	response.VideoUrl = raw.Output.VideoUrl
+	response.LastFrameUrl = raw.Output.LastFrameUrl
+	response.OutputFormat = raw.Output.OutputFormat
+
+	if response.VideoUrl == "" && raw.Output.Results != nil {
+		response.VideoUrl = raw.Output.Results.VideoUrl
+	}
+
+	if response.VideoUrl == "" {
+		response.VideoUrl = raw.Output.OutputVideoUrl
+	}
 
 	if submitTime := parseBailianTime(raw.Output.SubmitTime); submitTime > 0 {
 		response.CreatedAt = submitTime
@@ -269,17 +279,22 @@ func (b *Bailian) ConvVideoJobResponse(ctx context.Context, data []byte) (respon
 		if seconds == 0 {
 			seconds = raw.Usage.Duration
 		}
+		if seconds == 0 {
+			seconds = raw.Usage.VideoDuration
+		}
 		if seconds > 0 {
 			response.Seconds = gconv.String(int(math.Ceil(seconds)))
 		}
 
-		if raw.Usage.SR > 0 {
+		if sr := gconv.Int(raw.Usage.SR.String()); sr > 0 {
 			ratio := raw.Usage.Ratio
 			if ratio == "" {
 				ratio = "16:9"
 			}
-			response.Size = fmt.Sprintf("%dP%s", raw.Usage.SR, ratio)
+			response.Size = fmt.Sprintf("%dP%s", sr, ratio)
 		}
+
+		response.Metrics = convBailianMetrics(raw.Usage)
 	}
 
 	// 任务级失败(task_status=FAILED)时错误信息位于 output 内
@@ -584,19 +599,58 @@ func convSizeToResolutionRatio(size string) (resolution, ratio string) {
 	return resolution, ratio
 }
 
+// 上游实际用量转为计费用量
+func convBailianMetrics(usage *model.BailianVideoUsage) *model.VideoMetrics {
+
+	metrics := &model.VideoMetrics{
+		InputSeconds:  usage.InputVideoDuration,
+		OutputSeconds: usage.OutputVideoDuration,
+		DynamicRange:  usage.DynamicRange,
+		ServedModel:   usage.ServedModel,
+	}
+
+	// 部分型号只返回总时长
+	if metrics.OutputSeconds == 0 && usage.Duration > metrics.InputSeconds {
+		metrics.OutputSeconds = usage.Duration - metrics.InputSeconds
+	}
+
+	if metrics.OutputSeconds == 0 {
+		metrics.OutputSeconds = usage.VideoDuration
+	}
+
+	switch sr := gconv.Int(usage.SR.String()); {
+	case sr >= 2160:
+		metrics.Resolution = "4k"
+	case sr > 0:
+		metrics.Resolution = fmt.Sprintf("%dp", sr)
+	}
+
+	if usage.Audio != nil {
+		audio := gconv.Bool(usage.Audio)
+		metrics.Audio = &audio
+	}
+
+	metrics.Size = consts.VideoPricingSize(metrics.Resolution, usage.Ratio)
+
+	hasVideoInput := usage.InputVideoDuration > 0
+	metrics.VideoInput = &hasVideoInput
+
+	return metrics
+}
+
 // 将百炼任务状态映射到系统标准状态
 func convBailianStatus(status string) string {
 	switch status {
-	case "PENDING":
+	case "PENDING", "SUSPENDED":
 		return "queued"
-	case "RUNNING":
+	case "RUNNING", "PRE-PROCESSING", "POST-PROCESSING":
 		return "in_progress"
 	case "SUCCEEDED":
 		return "completed"
 	case "FAILED":
 		return "failed"
 	case "CANCELED":
-		return "deleted"
+		return "cancelled"
 	case "UNKNOWN":
 		return "expired"
 	default:

@@ -50,7 +50,7 @@ func (x *XAI) requestErrorHandler(ctx context.Context, response *http.Response) 
 		return err
 	}
 
-	if job, convErr := x.ConvVideoJobResponse(ctx, bytes); convErr == nil && isXAIVideoHTTPError(bytes, job) {
+	if job, convErr := x.ConvVideoJobResponse(ctx, bytes); convErr == nil && isXAIVideoHTTPError(response.StatusCode, bytes, job) {
 		job.ResponseBytes = bytes
 		if job.Status == "" {
 			job.Status = "failed"
