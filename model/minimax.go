@@ -32,6 +32,7 @@ type MiniMaxVideoCreateReq struct {
 	Extra         *MiniMaxVideoExtra   `json:"extra,omitempty"`          // MiniMax-H3-Max 额外选项
 	CallbackUrl   string               `json:"callback_url,omitempty"`   // 任务状态回调地址
 	AigcWatermark *bool                `json:"aigc_watermark,omitempty"` // 是否添加 AIGC 水印
+	GenerateAudio *bool                `json:"generate_audio,omitempty"` // 是否输出声音
 }
 
 // MiniMaxVideoCreateRes 创建视频生成任务响应

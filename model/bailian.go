@@ -1,5 +1,7 @@
 package model
 
+import "encoding/json"
+
 // ---- 阿里云百炼 万相图像生成 API 数据结构 ----
 
 // 输入消息内容项(text 与 image 二选一)
@@ -104,6 +106,13 @@ type BailianVideoMedia struct {
 type BailianVideoInput struct {
 	Prompt string              `json:"prompt,omitempty"`
 	Media  []BailianVideoMedia `json:"media,omitempty"`
+
+	// 以下为旧版万相的素材字段
+	VideoUrl           string   `json:"video_url,omitempty"`
+	FirstClipUrl       string   `json:"first_clip_url,omitempty"`
+	LastClipUrl        string   `json:"last_clip_url,omitempty"`
+	ReferenceUrls      []string `json:"reference_urls,omitempty"` // 图片和视频混合
+	ReferenceVideoUrls []string `json:"reference_video_urls,omitempty"`
 }
 
 // 视频处理参数
@@ -115,6 +124,8 @@ type BailianVideoParameters struct {
 	Seed         *int64 `json:"seed,omitempty"`          // 随机种子 [0, 2147483647]
 	PromptExtend *bool  `json:"prompt_extend,omitempty"` // 是否开启 prompt 智能改写, 默认 true
 	Watermark    *bool  `json:"watermark,omitempty"`     // 是否添加水印, 默认 false
+	DynamicRange string `json:"dynamic_range,omitempty"` // sdr(默认) / hdr
+	Size         string `json:"size,omitempty"`          // 旧版万相的输出尺寸, 如 1280*720
 }
 
 // 创建视频生成任务请求
@@ -133,19 +144,32 @@ type BailianVideoOutput struct {
 	EndTime       string `json:"end_time,omitempty"`
 	OrigPrompt    string `json:"orig_prompt,omitempty"`
 	VideoUrl      string `json:"video_url,omitempty"` // 任务成功时返回, 有效期24小时
-	Code          string `json:"code,omitempty"`      // 任务失败时返回
-	Message       string `json:"message,omitempty"`   // 任务失败时返回
+	LastFrameUrl  string `json:"last_frame_url,omitempty"`
+	OutputFormat  string `json:"output_format,omitempty"` // mp4 / mov
+
+	// 部分型号的结果地址不在 video_url
+	OutputVideoUrl string `json:"output_video_url,omitempty"`
+	Results        *struct {
+		VideoUrl string `json:"video_url,omitempty"`
+	} `json:"results,omitempty"`
+
+	Code    string `json:"code,omitempty"`    // 任务失败时返回
+	Message string `json:"message,omitempty"` // 任务失败时返回
 }
 
 // 输出信息统计, 只对成功的结果计数
 type BailianVideoUsage struct {
-	VideoCount          int     `json:"video_count"`
-	Duration            float64 `json:"duration"`
-	InputVideoDuration  float64 `json:"input_video_duration"`
-	OutputVideoDuration float64 `json:"output_video_duration"`
-	Fps                 int     `json:"fps"`
-	SR                  int     `json:"SR"`
-	Ratio               string  `json:"ratio"`
+	VideoCount          int         `json:"video_count"`
+	Duration            float64     `json:"duration"`
+	InputVideoDuration  float64     `json:"input_video_duration"`
+	OutputVideoDuration float64     `json:"output_video_duration"`
+	Fps                 int         `json:"fps"`
+	SR                  json.Number `json:"SR"` // 部分型号的文档示例为字符串
+	Ratio               string      `json:"ratio"`
+	VideoDuration       float64     `json:"video_duration,omitempty"` // 部分旧型号只返回该字段
+	DynamicRange        string      `json:"dynamic_range,omitempty"`
+	ServedModel         string      `json:"served_model,omitempty"` // 实际服务型号
+	Audio               any         `json:"audio,omitempty"`
 }
 
 // 视频任务响应(创建/查询共用, 成功与失败共用)

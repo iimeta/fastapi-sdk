@@ -1,5 +1,7 @@
 package consts
 
+import "strings"
+
 var IMAGE_RESOLUTION_RATIO = map[string]string{
 	"1K1:1": "1024x1024",
 	"2K1:1": "2048x2048",
@@ -94,6 +96,16 @@ var VIDEO_RESOLUTION_RATIO = map[string]string{
 	"1080p9:16": "1080x1920",
 	"1080p21:9": "2206x946",
 
+	"4k16:9": "3840x2160",
+	"4k4:3":  "3326x2494",
+	"4k1:1":  "2880x2880",
+	"4k3:4":  "2494x3326",
+	"4k9:16": "2160x3840",
+	"4k21:9": "4398x1886",
+	"4k17:9": "4096x2160",
+	"4kUHD":  "3840x2160",
+	"4kDCI":  "4096x2160",
+
 	"768p16:9": "1366x768",
 	"768p4:3":  "1024x768",
 	"768p1:1":  "768x768",
@@ -107,4 +119,16 @@ var VIDEO_RESOLUTION_RATIO = map[string]string{
 	"2k3:4":  "1440x1920",
 	"2k9:16": "1440x2560",
 	"2k21:9": "3360x1440",
+}
+
+// VideoPricingSize 按分辨率和比例取用于匹配价格的尺寸. 单价与比例无关, 没有对应比例时按 16:9
+func VideoPricingSize(resolution, ratio string) string {
+
+	resolution = strings.ToLower(resolution)
+
+	if size := VIDEO_RESOLUTION_RATIO[resolution+ratio]; size != "" {
+		return size
+	}
+
+	return VIDEO_RESOLUTION_RATIO[resolution+"16:9"]
 }
